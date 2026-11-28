@@ -66,16 +66,29 @@ export function useReaderView({
     const current = new Map(annotations.map(row => [row.id, drawing(row, (commentCounts.get(row.id) ?? 0) > 0)]));
     pendingDraw.current = pendingDraw.current.then(async () => {
       if (viewRef.current !== view) return;
-      const removed = [...rendered.current.values()].filter(row => !current.has(row.id));
-      await Promise.all(removed.map(row => view.deleteAnnotation(row).catch(() => undefined)));
-      const labels: Record<string, { index: number; label: string }> = {};
-      for (const row of current.values()) {
-        const result = await view.addAnnotation(row).catch(() => null);
-        if (result) labels[row.id] = result;
-      }
-      if (viewRef.current === view) {
-        rendered.current = current;
-        reportChapters(labels);
+      const startedAt = performance.now();
+      // A drawing that never settles would hold every later change, a deletion included, behind it.
+      const stalled = window.setTimeout(() => logGesture("annotation-draw-stalled", { highlights: current.size }), 3_000);
+      try {
+        const removed = [...rendered.current.values()].filter(row => !current.has(row.id));
+        let eraseFailures = 0;
+        await Promise.all(removed.map(row => view.deleteAnnotation(row).catch(() => { eraseFailures++; })));
+        const labels: Record<string, { index: number; label: string }> = {};
+        for (const row of current.values()) {
+          const result = await view.addAnnotation(row).catch(() => null);
+          if (result) labels[row.id] = result;
+        }
+        if (removed.length) {
+          logGesture("annotation-draw", {
+            highlights: current.size, erased: removed.length, eraseFailures, ms: Math.round(performance.now() - startedAt),
+          });
+        }
+        if (viewRef.current === view) {
+          rendered.current = current;
+          reportChapters(labels);
+        }
+      } finally {
+        window.clearTimeout(stalled);
       }
     });
   });
@@ -143,6 +156,7 @@ export function useReaderView({
     lastCfi.current = initialCfi;
 
     function openAnnotation(id: string, range?: Range, point?: { x: number; y: number }) {
+      logGesture("annotation-open", { range: Boolean(range), point: Boolean(point) });
       reportAnnotation(id, () => annotationAnchor(content, range, { point }));
     }
 

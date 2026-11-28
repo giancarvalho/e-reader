@@ -7,6 +7,7 @@ import { Swatch } from "@/design-system/components/Swatch";
 import { Notice } from "@/design-system/components/Notice";
 import { TextArea } from "@/design-system/components/TextArea";
 import { Text } from "@/design-system/components/Text";
+import { logGesture } from "@/lib/gesture-log";
 import { messages } from "@/lib/messages/pt-br";
 import type { Annotation } from "@/lib/sync/annotations";
 import { AnnotationColors } from "./AnnotationColors";
@@ -31,9 +32,11 @@ export function AnnotationPanel({ annotation, noteOnly, cancel, onSave }: {
     if (busy) return;
     setBusy(true);
     setFailed(false);
+    logGesture("annotation-save", { stage: "start", deleted, noteOnly });
     const saved = await onSave({
       ...annotation, color, note: note.trim() || null, deleted_at: deleted ? new Date().toISOString() : null,
     });
+    logGesture("annotation-save", { stage: "end", deleted, ok: saved });
     if (saved) cancel();
     else {
       setBusy(false);
