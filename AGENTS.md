@@ -80,7 +80,12 @@ qualquer dependência pendente que bloqueie uma tarefa posterior.
   seguintes a uma pressão `hold`, `mousedown` e `mouseup` recebem
   `preventDefault`. O log registra `selection-state` (logo após soltar, +300 ms e
   +1,2 s), as mudanças de recolhida/expandida da seleção e cada `mouse-guard`,
-  sem texto. `e2e/reader-selection.spec.ts` cobre os dois casos no WebKit.
+  sem texto. No Android, o Chrome cancela o toque (`touchcancel`, `pointercancel`)
+  ~100 ms depois de uma pressão longa que selecionou texto; esse cancelamento
+  encerra o `hold` como o `touchend` (a seleção fica) e, nos 800 ms seguintes,
+  `contextmenu` e `dragstart` recebem `preventDefault`. Um cancelamento antes
+  dos 500 ms só reinicia a pressão. `e2e/reader-selection.spec.ts` cobre o iOS no
+  WebKit e o cancelamento do Android no Chromium.
 - Layout do leitor: o texto ocupa quase toda a tela (margens de 28 px em cima
   e embaixo e 5% nas laterais, definidas em `useReaderView.ts`). As barras de
   cima e de baixo aparecem **sobre** o texto quando os controles são abertos e

@@ -4,8 +4,6 @@ import { seedLibrary } from "./support/library";
 
 // iPhone reports a touch hold as pointer + touch events and, about 40 ms after it ends, a click.
 // Playwright cannot hold a finger down, so the touch half is dispatched here, in the order iOS uses.
-test.skip(({ browserName }) => browserName !== "webkit", "the selection fixes are tested in WebKit, the iPhone engine");
-
 async function openChapter(page: Page) {
   const hash = await seedLibrary(page, { book: longBook });
   await page.goto(`/ler#${hash}`);
@@ -56,14 +54,16 @@ async function hold(page: Page, frame: Frame, point: { x: number; y: number }, m
 const selected = (frame: Frame) => frame.evaluate(() => document.getSelection()?.toString() ?? "");
 const menu = (page: Page) => page.getByRole("dialog", { name: "Ações do trecho selecionado" }).or(page.getByLabel("Ações do trecho selecionado"));
 
-test("a hold between two words selects the nearest word", async ({ page }) => {
+test("a hold between two words selects the nearest word", async ({ page, browserName }) => {
+  test.skip(browserName !== "webkit", "tested in WebKit, the iPhone engine");
   const frame = await openChapter(page);
   await hold(page, frame, await pointOnLine(frame, 5, "gap"), 700);
   await expect.poll(() => selected(frame)).toMatch(/^\p{L}+$/u);
   await expect(menu(page)).toBeVisible();
 });
 
-test("the click iOS sends after a hold does not clear the new selection", async ({ page }) => {
+test("the click iOS sends after a hold does not clear the new selection", async ({ page, browserName }) => {
+  test.skip(browserName !== "webkit", "tested in WebKit, the iPhone engine");
   const frame = await openChapter(page);
   const point = await pointOnLine(frame, 5, "word");
   await hold(page, frame, point, 700);
@@ -72,5 +72,28 @@ test("the click iOS sends after a hold does not clear the new selection", async 
   await page.mouse.click(bounds.x + point.x, bounds.y + point.y);
   await page.waitForTimeout(800);
   expect(await selected(frame)).not.toBe("");
+  await expect(menu(page)).toBeVisible();
+});
+
+// Chrome on Android cancels the touch (touchcancel + pointercancel) ~100 ms after a long press that selected text.
+test("a touch cancelled by Android right after the hold keeps the selection", async ({ page, browserName }) => {
+  test.skip(browserName !== "chromium", "touch cancellation is driven through the Chrome DevTools protocol");
+  await seedLibrary(page, { book: longBook }).then(hash => page.goto(`/ler#${hash}`));
+  await page.getByRole("button", { name: "Mostrar controles de leitura" }).waitFor();
+  let chapter: Frame | undefined;
+  await expect.poll(async () => {
+    chapter = page.frames().find(item => item.url().startsWith("blob:"));
+    return chapter ? await chapter.locator("p").count().catch(() => 0) : 0;
+  }).toBeGreaterThan(0);
+  const frame = chapter!;
+  const point = await pointOnLine(frame, 5, "word");
+  const bounds = (await (await frame.frameElement()).boundingBox())!;
+  const cdp = await page.context().newCDPSession(page);
+  const touchPoint = { x: Math.round(bounds.x + point.x), y: Math.round(bounds.y + point.y), id: 1 };
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [touchPoint] });
+  await expect.poll(() => selected(frame)).toMatch(/^\p{L}+$/u);
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchCancel", touchPoints: [] });
+  await page.waitForTimeout(800);
+  expect(await selected(frame)).toMatch(/^\p{L}+$/u);
   await expect(menu(page)).toBeVisible();
 });

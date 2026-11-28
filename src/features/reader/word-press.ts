@@ -122,6 +122,14 @@ export function bindWordPress(
 
   const options = { capture: true, passive: false, signal };
 
+  /** A hold that selected a word is over: hand the selection to the reader and record what the system did to it. */
+  function endHold() {
+    onRelease();
+    for (const delay of selectionSampleMs) window.setTimeout(() => {
+      if (!signal.aborted) logSelection(doc, `release+${delay}`);
+    }, delay);
+  }
+
   doc.addEventListener("touchstart", event => {
     if (event.touches.length !== 1 || (event.target as Element | null)?.closest?.(interactive)) {
       logGesture("touchstart-ignored", {
@@ -199,10 +207,7 @@ export function bindWordPress(
     if (current.selecting) {
       event.preventDefault();
       event.stopImmediatePropagation();
-      onRelease();
-      for (const delay of selectionSampleMs) window.setTimeout(() => {
-        if (!signal.aborted) logSelection(doc, `release+${delay}`);
-      }, delay);
+      endHold();
     }
   }, options);
 
@@ -216,20 +221,28 @@ export function bindWordPress(
     }, options);
   }
 
+  // Chrome on Android cancels the touch about 100 ms after a long press that selected text (it starts its own
+  // long-press action, e.g. dragging the selected text). The word the hold just selected must survive that.
   doc.addEventListener("touchcancel", () => {
+    const current = press;
     logGesture("touchcancel", {
-      ms: press ? Math.round(performance.now() - press.startedAt) : undefined,
-      travel: press ? Math.round(press.travel) : undefined, selecting: press?.selecting,
+      ms: current ? Math.round(performance.now() - current.startedAt) : undefined,
+      travel: current ? Math.round(current.travel) : undefined, selecting: current?.selecting,
     });
-    if (press?.selecting) doc.getSelection()?.removeAllRanges();
     reset();
+    if (!current?.selecting) return;
+    lastPress.set(doc, { outcome: "hold", endedAt: performance.now(), x: current.x, y: current.y });
+    endHold();
   }, options);
 
-  doc.addEventListener("contextmenu", event => {
-    logGesture("contextmenu", { press: Boolean(press) });
-    if (press) event.preventDefault();
-  }, options);
-
+  // The system's own long-press follow-ups (context menu, dragging the selected text) must not undo the hold.
+  for (const type of ["contextmenu", "dragstart"] as const) {
+    doc.addEventListener(type, event => {
+      const owned = Boolean(press) || recentPress(doc)?.outcome === "hold";
+      logGesture(type, { press: Boolean(press), owned });
+      if (owned) event.preventDefault();
+    }, options);
+  }
   let release: number | undefined;
   let wasCollapsed = true;
   doc.addEventListener("selectionchange", () => {
