@@ -25,7 +25,6 @@ type Props = {
 
 export function AnnotationList({ rows, userId, chapters, currentChapter, onGo, onEdit, commentCounts, onThread }: Props) {
   const { annotations } = messages;
-  const [menu, setMenu] = useState<string>();
   const [mine, setMine] = useState(false);
   const groups = new Map<number, Annotation[]>();
   for (const row of rows) {
@@ -60,11 +59,8 @@ export function AnnotationList({ rows, userId, chapters, currentChapter, onGo, o
                         onClick={() => onThread(row)}>
                         <Icon name="conversation" />{count > 0 && <span aria-hidden="true">{count}</span>}
                       </Button>
-                      {row.author_id === userId && <IconButton icon="more" label={messages.comments.options}
-                        aria-expanded={menu === row.id} onClick={() => setMenu(menu === row.id ? undefined : row.id)} />}
+                      {row.author_id === userId && <IconButton icon="pencil" label={annotations.edit} onClick={() => onEdit(row)} />}
                     </div>
-                    {menu === row.id && row.author_id === userId &&
-                      <div className={styles.itemMenu}><Button variant="quiet" onClick={() => onEdit(row)}>{annotations.edit}</Button></div>}
                     </div>
                   </ListItem>
                 );

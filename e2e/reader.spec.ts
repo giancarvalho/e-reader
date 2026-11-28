@@ -376,7 +376,6 @@ test("opens a local EPUB, navigates its index and restores the last chapter offl
   await expect.poll(markers).toBe(0);
   await thread.getByRole("button", { name: "Fechar comentários" }).click();
   await page.getByRole("button", { name: "Grifos (1)", exact: true }).click();
-  await page.getByRole("button", { name: "Opções do grifo" }).click();
   await page.getByRole("button", { name: "Editar grifo" }).click();
   await expect(blue).toHaveAttribute("aria-pressed", "true");
   await page.getByRole("button", { name: "Apagar grifo" }).click();
