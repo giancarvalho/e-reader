@@ -40,7 +40,7 @@ export async function ShelfPage() {
 
   return (
     <Page>
-      <ShelfClient snapshot={{ userId: access.userId, books }} covers={covers} organizer={access.organizer}
+      <ShelfClient snapshot={{ userId: access.userId, books }} covers={covers} organizer={access.organizer} groupId={access.groupId}
         groupName={group.data?.name} inviteCode={normalizeInviteCode(invite?.data?.code)} />
       <InstallHint />
     </Page>
