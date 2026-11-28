@@ -77,6 +77,17 @@ qualquer dependência pendente que bloqueie uma tarefa posterior.
   o gesto de voltar do sistema. Toques em sequência rápida são páginas
   independentes. Se o navegador não enviar `click` após um toque rápido (iOS), o
   próprio toque aplica a zona depois de 350 ms.
+- Selecionar tem prioridade sobre virar a página: enquanto há seleção em andamento
+  (`selectingText` em `word-press.ts`: segurando para selecionar, arrastando uma
+  alça ou com a seleção do app aberta e não vazia), nenhum gesto vira a página:
+  nem arrastar (o paginador consulta `renderer.pageGesturesBlocked` a cada toque),
+  nem as zonas de toque, nem o avanço automático da seleção. A regra lê o próprio
+  capítulo, não o estado do menu, que atrasa. Para sair da seleção: tocar no
+  texto (fecha a seleção do app e não vira a página), o X do menu ou Escape; os
+  botões de página da barra de baixo funcionam sempre. A seleção por arrasto do
+  mouse no desktop não é do app e não bloqueia nada. `e2e/reader-selection-priority.spec.ts`
+  cobre todos os caminhos de saída: página que não vira com seleção aberta e que
+  volta a virar logo depois.
 - Seleção por toque prolongado (`src/features/reader/word-press.ts`): o dedo
   seleciona a palavra sob ele ou, entre palavras e linhas, a mais próxima até
   22 px (`wordNearPoint`; o teste estrito só acerta ~53% da área do parágrafo). O

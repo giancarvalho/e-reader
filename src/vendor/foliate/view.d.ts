@@ -4,6 +4,8 @@ export class View extends HTMLElement {
   renderer: HTMLElement & {
     setStyles(css: string): void;
     getContents(): { doc: Document; index: number }[];
+    /** Asked at each touch: true while the host is selecting text and the page must not turn. */
+    pageGesturesBlocked?: () => boolean;
   };
   open(book: EPUB): Promise<void>;
   init(options: { lastLocation?: string; showTextStart?: boolean }): Promise<void>;

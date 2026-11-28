@@ -8,10 +8,10 @@ import type { View } from "@/vendor/foliate/view";
 import { annotationAnchor, chapterReceivesEvents, drawAnnotation, drawing, type DrawDetail, type DrawnAnnotation } from "./annotation-overlay";
 import { readerStyles } from "./reader-styles";
 import styles from "./reader.module.css";
-import { enterFullscreen, leaveFullscreen, readFullscreenPreference } from "@/lib/fullscreen";
+import { enterFullscreenOnFirstTap } from "@/lib/fullscreen";
 import { logGesture, type GestureData } from "@/lib/gesture-log";
 import { chapterLayout, createPageTap } from "./page-tap";
-import { bindWordPress } from "./word-press";
+import { bindWordPress, selectingText } from "./word-press";
 import { trackReaderSelection, type ReaderSelection } from "./reader-selection";
 
 type Options = {
@@ -105,20 +105,26 @@ export function useReaderView({
     let words: AbortController | undefined;
     const overlaysReceiveTaps = new WeakSet<Document>();
     const selection = trackReaderSelection(() => view, content, () => !cancelled && pointerId === undefined, value => reportSelection(value));
-    // Full screen is only allowed from a tap, so the first one in the reader asks for it, once per opening.
-    let askedFullscreen = false;
-    function requestFullscreenOnce() {
-      if (askedFullscreen) return;
-      askedFullscreen = true;
-      if (readFullscreenPreference()) enterFullscreen();
-    }
-    window.addEventListener("pointerup", requestFullscreenOnce, { once: true });
+    const fullscreen = enterFullscreenOnFirstTap();
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     function applyMotion() {
       view?.renderer?.toggleAttribute("animated", !reducedMotion.matches);
     }
 
+    /**
+     * Selecting text owns the input: gestures that turn the page stay off until the selection ends. It reads the
+     * chapters themselves, not `selection.shown`, which lags the document by a moment and would block a swipe made
+     * right after the selection is gone.
+     */
+    function selecting() {
+      return (view?.renderer?.getContents() ?? []).some(({ doc }) => selectingText(doc));
+    }
+
     function turn(direction: "prev" | "next") {
+      if (selecting()) {
+        logGesture("turn-blocked", { direction });
+        return;
+      }
       logGesture("turn", { direction, recording });
       if (recording) void view?.[direction]().catch(() => {
         logGesture("turn-failed", { direction });
@@ -145,6 +151,7 @@ export function useReaderView({
       content,
       isCancelled: () => cancelled,
       selectionShown: () => selection.shown,
+      dismissSelection: () => selection.clear(true),
       dismissAnnotation: () => dismissAnnotation(),
       toggleControls: () => toggleControls(),
       turn,
@@ -201,7 +208,7 @@ export function useReaderView({
           pointerId = undefined;
           selection.inspect();
         };
-        doc.addEventListener("pointerup", requestFullscreenOnce, { once: true });
+        doc.addEventListener("pointerup", fullscreen.request, { once: true });
         doc.addEventListener("pointerup", endPointer);
         doc.addEventListener("pointercancel", endPointer);
         doc.addEventListener("pointerout", event => {
@@ -245,6 +252,8 @@ export function useReaderView({
         return;
       }
       viewRef.current = view;
+      // The paginator asks at the moment of each touch, so it never works from a stale answer.
+      view.renderer.pageGesturesBlocked = selecting;
       view.renderer.addEventListener("gesture-log", event => {
         const { k, d } = (event as CustomEvent<{ k: string; d?: GestureData }>).detail;
         logGesture(k, d);
@@ -287,8 +296,7 @@ export function useReaderView({
       cancelled = true;
       clearReaderSelection.current = null;
       window.removeEventListener("keydown", readKey);
-      window.removeEventListener("pointerup", requestFullscreenOnce);
-      leaveFullscreen();
+      fullscreen.stop();
       reducedMotion.removeEventListener("change", applyMotion);
       window.clearInterval(selectionTimer);
       pageTap.stop();

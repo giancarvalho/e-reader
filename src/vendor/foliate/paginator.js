@@ -584,7 +584,7 @@ export class Paginator extends HTMLElement {
             }
         })
         const checkPointerSelection = debounce((range, sel) => {
-            if (!sel.rangeCount) return
+            if (!sel.rangeCount || this.pageGesturesBlocked?.()) return
             const selRange = sel.getRangeAt(0)
             const backward = selectionIsBackward(sel)
             if (backward && selRange.compareBoundaryPoints(Range.START_TO_START, range) < 0)
@@ -593,9 +593,11 @@ export class Paginator extends HTMLElement {
                 this.next()
         }, 700)
         this.addEventListener('load', ({ detail: { doc } }) => {
+            // Only a mouse drag selects natively; a touch that was cancelled never sends `pointerup`, so end on that too.
             let isPointerSelecting = false
-            doc.addEventListener('pointerdown', () => isPointerSelecting = true)
+            doc.addEventListener('pointerdown', e => isPointerSelecting = e.pointerType === 'mouse')
             doc.addEventListener('pointerup', () => isPointerSelecting = false)
+            doc.addEventListener('pointercancel', () => isPointerSelecting = false)
             let isKeyboardSelecting = false
             doc.addEventListener('keydown', () => isKeyboardSelecting = true)
             doc.addEventListener('keyup', () => isKeyboardSelecting = false)
@@ -830,6 +832,11 @@ export class Paginator extends HTMLElement {
             if (previous?.dragging) void this.#snapTouch(previous.page, 0)
             return
         }
+        // While the host is selecting text, selecting owns the touch and the page stays where it is.
+        if (this.pageGesturesBlocked?.()) {
+            this.#log('pg-start-ignored', { reason: 'selecting' })
+            return
+        }
         if (!this.#view || !this.#scrollBounds || this.scrolled || this.#locked || this.#touchIsZoomed()) {
             this.#log('pg-start-ignored', {
                 reason: !this.#view || !this.#scrollBounds ? 'not-ready' : this.scrolled ? 'scrolled'
@@ -856,6 +863,16 @@ export class Paginator extends HTMLElement {
     }
     #onTouchMove(e) {
         const state = this.#touchState
+        if (e.touches.length === 1 && this.pageGesturesBlocked?.()) {
+            // A selection started, or was already open: drop any drag in progress and keep the browser from scrolling.
+            if (state) {
+                this.#log('pg-cancel', { reason: 'selecting', dragging: state.dragging })
+                this.#touchState = null
+                if (state.dragging) void this.#snapTouch(state.page, 0)
+            }
+            if (e.cancelable) e.preventDefault()
+            return
+        }
         if (!state || e.touches.length !== 1 || this.#touchIsZoomed()) return
         const touch = e.touches[0]
         if (touch.identifier !== state.id) return

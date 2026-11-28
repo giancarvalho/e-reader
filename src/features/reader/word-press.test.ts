@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from "vitest";
 import { holdMs } from "./page-gestures";
-import { applyTextSelection, bindWordPress, pressSlopPx } from "./word-press";
+import { appOwnsSelection, applyTextSelection, bindWordPress, pressSlopPx, selectingText } from "./word-press";
 import { readerStyles } from "./reader-styles";
 
 function chapter() {
@@ -163,5 +163,66 @@ describe("long press on a touch screen", () => {
     doc.dispatchEvent(event);
     expect(event.defaultPrevented).toBe(false);
     teardown(control);
+  });
+});
+
+/** A chapter inside an iframe, which (unlike a detached document) has a window and so a selection. */
+function framedChapter() {
+  const frame = document.createElement("iframe");
+  document.body.append(frame);
+  const doc = frame.contentDocument!;
+  doc.body.innerHTML = "<p>Alpha beta</p>";
+  return doc;
+}
+
+function select(doc: Document, owned: boolean) {
+  const text = doc.querySelector("p")!.firstChild!;
+  const range = doc.createRange();
+  range.setStart(text, 0);
+  range.setEnd(text, 5);
+  if (owned) applyTextSelection(doc, range);
+  else {
+    doc.getSelection()?.removeAllRanges();
+    doc.getSelection()?.addRange(range);
+  }
+}
+
+describe("selecting text owns the input", () => {
+  it("is not selecting when nothing is selected, even on a chapter the app selected in before", () => {
+    const doc = framedChapter();
+    expect(selectingText(doc)).toBe(false);
+    select(doc, true);
+    doc.getSelection()?.removeAllRanges();
+    expect(selectingText(doc)).toBe(false);
+  });
+
+  it("is selecting while a hold turns into a selection and while a handle is dragged", () => {
+    const doc = framedChapter();
+    doc.documentElement.dataset.readerWordPress = "pending";
+    expect(selectingText(doc)).toBe(false);
+    doc.documentElement.dataset.readerWordPress = "selecting";
+    expect(selectingText(doc)).toBe(true);
+    doc.documentElement.removeAttribute("data-reader-word-press");
+    expect(selectingText(doc)).toBe(false);
+    doc.documentElement.setAttribute("data-reader-range-adjusting", "");
+    expect(selectingText(doc)).toBe(true);
+    doc.documentElement.removeAttribute("data-reader-range-adjusting");
+    expect(selectingText(doc)).toBe(false);
+  });
+
+  it("is selecting while the app's selection is open, and stops the moment it collapses", () => {
+    const doc = framedChapter();
+    select(doc, true);
+    expect(appOwnsSelection(doc)).toBe(true);
+    expect(selectingText(doc)).toBe(true);
+    doc.getSelection()?.removeAllRanges();
+    expect(selectingText(doc)).toBe(false);
+  });
+
+  it("leaves a mouse selection on desktop alone", () => {
+    const doc = framedChapter();
+    select(doc, false);
+    expect(appOwnsSelection(doc)).toBe(false);
+    expect(selectingText(doc)).toBe(false);
   });
 });
