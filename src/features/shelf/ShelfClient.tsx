@@ -13,7 +13,7 @@ import { Sheet } from "@/design-system/components/Sheet";
 import { Heading } from "@/design-system/components/Heading";
 import { Text } from "@/design-system/components/Text";
 import {
-  readLocalBook, readLocalShelf, readLastOpenedBook, readReaderState, saveLocalBook, saveLocalShelf,
+  pruneLocalBooks, readLocalBook, readLocalShelf, readLastOpenedBook, readReaderState, saveLocalBook, saveLocalShelf,
   type ReaderIdentity,
   type ShelfBook, type ShelfSnapshot,
 } from "@/lib/books/local";
@@ -21,7 +21,7 @@ import { formatPercent } from "@/lib/format";
 import { recordDiagnostic } from "@/lib/diagnostics";
 import { maxEpubBytes } from "@/lib/epub/inspect";
 import { messages } from "@/lib/messages/pt-br";
-import { editShelf, getBookDownload } from "./actions";
+import { deleteBook, editShelf, getBookDownload } from "./actions";
 import styles from "./shelf.module.css";
 import { CopyInvite } from "./CopyInvite";
 import { UploadBook } from "./UploadBook";
@@ -30,24 +30,27 @@ type ShelfProps = {
   snapshot: ShelfSnapshot;
   covers?: Record<string, string>;
   organizer?: boolean;
+  groupId?: string;
   offline?: boolean;
   groupName?: string;
   inviteCode?: string;
 };
 
-export function ShelfClient({ snapshot, covers, organizer = false, offline = false, groupName, inviteCode }: ShelfProps) {
+export function ShelfClient({ snapshot, covers, organizer = false, groupId, offline = false, groupName, inviteCode }: ShelfProps) {
   const [last, setLast] = useState<ReaderIdentity>();
   const [adding, setAdding] = useState(false);
   const [managing, setManaging] = useState(false);
   const { shelf, access } = messages;
   useEffect(() => {
     let active = true;
-    if (!offline) void saveLocalShelf(snapshot).catch(() => undefined);
+    if (!offline) {
+      void saveLocalShelf(snapshot).then(() => { if (groupId) return pruneLocalBooks(snapshot, groupId); }).catch(() => undefined);
+    }
     void readLastOpenedBook(snapshot.userId).then(value => {
       if (active) setLast(value);
     }).catch(() => undefined);
     return () => { active = false; };
-  }, [offline, snapshot]);
+  }, [offline, snapshot, groupId]);
 
   const recent = last?.user === snapshot.userId
     ? snapshot.books.find(book => book.id === last.hash && book.group_id === last.group)
@@ -185,6 +188,8 @@ function ManageBook({ book, index, total }: { book: ShelfBook; index: number; to
   const { shelf } = messages;
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+  const [deleteFailed, setDeleteFailed] = useState(false);
 
   async function edit(action: "current" | "up" | "down") {
     if (busy) return;
@@ -198,11 +203,36 @@ function ManageBook({ book, index, total }: { book: ShelfBook; index: number; to
     }
   }
 
+  async function remove() {
+    if (busy) return;
+    setBusy(true);
+    setFailed(false);
+    try {
+      if (await deleteBook(book.id)) return;
+      setDeleteFailed(true);
+    } catch {
+      setDeleteFailed(true);
+    }
+    setBusy(false);
+  }
+
+  if (confirming) {
+    return (
+      <div className={styles.actions}>
+        <Text>{shelf.deleteConfirm}</Text>
+        {deleteFailed && <Notice live="alert">{shelf.deleteFailed}</Notice>}
+        <Button loading={busy} onClick={() => void remove()}>{shelf.deleteYes}</Button>
+        <Button variant="quiet" disabled={busy} onClick={() => { setConfirming(false); setDeleteFailed(false); }}>{shelf.deleteCancel}</Button>
+      </div>
+    );
+  }
+
   return (
     <div className={styles.actions}>
       {!book.is_current && <Button variant="quiet" disabled={busy} onClick={() => edit("current")}>{shelf.setCurrent}</Button>}
       {index > 0 && <Button variant="quiet" disabled={busy} onClick={() => edit("up")}>{shelf.moveUp}</Button>}
       {index < total - 1 && <Button variant="quiet" disabled={busy} onClick={() => edit("down")}>{shelf.moveDown}</Button>}
+      <Button variant="quiet" disabled={busy} onClick={() => setConfirming(true)}>{shelf.delete}</Button>
       {failed && <Text>{shelf.editFailed}</Text>}
     </div>
   );

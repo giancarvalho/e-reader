@@ -122,6 +122,19 @@ it("publishes an organizer upload and delivers its bytes only to members", async
     const tombstones = await otherMember.rpc("list_annotation_changes", { ...changes, after_stamp: cursor, after_id: annotation.id });
     expect(tombstones).toMatchObject({ error: null, data: [{ id: annotation.id, deleted_at: expect.any(String) }] });
     expect((await outsider.rpc("list_annotation_changes", changes)).data).toEqual([]);
+
+    // Deleting a book hides it and removes its files, but keeps what people wrote on it.
+    const removal = { target_group: group, book_hash: hash };
+    expect((await member.rpc("delete_book", removal)).error).not.toBeNull();
+    expect((await organizer.rpc("delete_book", removal)).error).toBeNull();
+    expect((await member.from("books").select("id").eq("group_id", group)).data).toEqual([]);
+    expect((await memberStorage.createSignedUrl(path, 120)).error).toBeTruthy();
+    await memberStorage.remove([path]);
+    expect((await organizerStorage.exists(path)).data).toBe(true);
+    expect((await organizerStorage.remove([path])).error).toBeNull();
+    expect((await organizerStorage.exists(path)).data).toBe(false);
+    expect((await admin.from("annotations").select("id").eq("book_id", hash)).data).toHaveLength(1);
+    expect((await admin.from("comments").select("id").eq("book_id", hash)).data).toHaveLength(2);
   } finally {
     await admin.storage.from("books").remove([path]);
     await admin.from("groups").delete().eq("id", group);

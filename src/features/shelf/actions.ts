@@ -48,6 +48,24 @@ export async function editShelf(book: string, move: "current" | "up" | "down") {
   return !result.error;
 }
 
+/**
+ * Deletes a book for the whole group: it leaves the shelf and its files are removed, while highlights, comments and
+ * reading progress stay in the database (publishing the same EPUB again brings them back).
+ */
+export async function deleteBook(book: string) {
+  const access = await getGroupAccess();
+  if (access.status !== "member" || !access.organizer || !validHash(book)) return false;
+
+  const { error } = await access.client.rpc("delete_book", { target_group: access.groupId, book_hash: book });
+  if (error) return false;
+
+  // The book is already gone from the shelf; a failure here only leaves unreachable files behind.
+  await access.client.storage.from("books")
+    .remove([`${access.groupId}/${book}.epub`, `${access.groupId}/${book}.cover`]).catch(() => undefined);
+  revalidatePath("/estante");
+  return true;
+}
+
 export async function getBookDownload(hash: string) {
   const access = await getGroupAccess();
   if (access.status !== "member" || !validHash(hash)) return null;

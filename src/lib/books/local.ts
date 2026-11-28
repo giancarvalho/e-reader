@@ -68,6 +68,19 @@ export function saveLocalShelf(snapshot: ShelfSnapshot) {
   return withLibrary(db => db.put("shelf", snapshot, "active"));
 }
 
+/** Frees the copies of books that left this group's shelf (deleted by an organizer) from this device. */
+export function pruneLocalBooks(snapshot: ShelfSnapshot, groupId: string) {
+  return withLibrary(async db => {
+    const kept = new Set(snapshot.books.map(book => book.id));
+    const tx = db.transaction("files", "readwrite");
+    for (const key of await tx.store.getAllKeys()) {
+      const [user, group, hash] = key;
+      if (user === snapshot.userId && group === groupId && !kept.has(hash)) await tx.store.delete(key);
+    }
+    await tx.done;
+  });
+}
+
 export function clearLocalShelf() {
   return withLibrary(db => db.delete("shelf", "active"));
 }

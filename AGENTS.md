@@ -86,6 +86,17 @@ qualquer dependência pendente que bloqueie uma tarefa posterior.
   `contextmenu` e `dragstart` recebem `preventDefault`. Um cancelamento antes
   dos 500 ms só reinicia a pressão. `e2e/reader-selection.spec.ts` cobre o iOS no
   WebKit e o cancelamento do Android no Chromium.
+- Exclusão de livros: só o organizador exclui, em **Organizar livros** > **Excluir
+  livro**, com confirmação. É uma exclusão lógica: `books.deleted_at` esconde o
+  livro da estante (a política `books_read` filtra `deleted_at is null`) e o
+  arquivo e a capa saem do Storage (`deleteBook`, que chama a RPC `delete_book`
+  e depois `storage.remove`). A linha fica, porque grifos, comentários e
+  progresso apontam para ela com `on delete cascade` e uma exclusão física os
+  apagaria para o grupo inteiro. Publicar o mesmo EPUB de novo restaura o livro
+  com tudo o que estava ligado a ele. Se o livro atual for excluído, o primeiro
+  da estante passa a ser o atual. Cada aparelho libera a cópia local de livros
+  que saíram da estante quando a abre online (`pruneLocalBooks`). Não apague
+  `storage.objects` por SQL: o Supabase bloqueia, use a API de Storage.
 - Layout do leitor: o texto ocupa quase toda a tela (margens de 28 px em cima
   e embaixo e 5% nas laterais, definidas em `useReaderView.ts`). As barras de
   cima e de baixo aparecem **sobre** o texto quando os controles são abertos e
