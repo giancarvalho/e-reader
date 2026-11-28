@@ -115,6 +115,14 @@ qualquer dependência pendente que bloqueie uma tarefa posterior.
   (`localStorage` `reader-fullscreen`); ao ligar, entra na hora. O botão só
   existe onde há a Fullscreen API: o iPhone não tem, e o app instalado já abre
   sem barras do navegador.
+- Tela sempre acesa (`src/lib/wake-lock.ts`): enquanto o leitor está aberto ele
+  segura um Screen Wake Lock (`navigator.wakeLock.request("screen")`). O painel
+  Aparência tem o botão **Tela sempre acesa** (Ligada por padrão), que lembra a
+  escolha neste aparelho (`localStorage` `reader-keep-awake`) e só existe onde há
+  a API. O navegador solta o bloqueio quando a página fica oculta e pode recusá-lo
+  (economia de bateria); o app pede de novo ao voltar à página, ao tocar e ao
+  focar a janela. No iPhone a API existe desde o iOS 16.4 e no app instalado
+  desde o iOS 18.4. Não há plano B com vídeo escondido (gasta bateria).
 - Registro de gestos (`src/lib/gesture-log.ts`): o leitor e o paginador gravam no
   `localStorage` (`e-reader-gesture-log`, até 400 eventos) só tipo de evento,
   coordenadas, tempos e decisões, nunca texto nem posição do livro. A página de

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { AnnotationColors, AnnotationList, AnnotationPanel, useAnnotations } from "@/features/annotations";
 import { DictionaryPanel } from "@/features/dictionary";
 import { CommentThread, useComments } from "@/features/comments";
@@ -16,6 +16,7 @@ import type { ReaderPreferences, ReadingPosition } from "@/lib/reader/model";
 import type { Annotation, AnnotationColor } from "@/lib/sync/annotations";
 import { logGesture } from "@/lib/gesture-log";
 import { messages } from "@/lib/messages/pt-br";
+import { keepScreenAwake, useKeepAwakePreference } from "@/lib/wake-lock";
 import { ReaderCanvas } from "./ReaderCanvas";
 import { SelectionHandles } from "./SelectionHandles";
 import styles from "./reader.module.css";
@@ -35,6 +36,8 @@ type Props = {
 };
 
 export function ReadingWorkspace({ title, identity, language, file, cfi, preferences, onPosition, onPreferences }: Props) {
+  const [keepAwake] = useKeepAwakePreference();
+  useEffect(() => (keepAwake ? keepScreenAwake() : undefined), [keepAwake]);
   const { rows, save } = useAnnotations(identity);
   const comments = useComments(identity);
   const [selectionReset, resetSelection] = useState(0);
