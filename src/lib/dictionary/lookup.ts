@@ -21,9 +21,14 @@ export function detectDictionaryLanguage(language?: string | null, sample = ""):
   return english > portuguese ? "en" : "pt";
 }
 
-export function dictionaryWord(selection: string) {
-  const word = normalizeWord(selection);
-  return word.length <= 100 && /^\p{L}+(?:[-']\p{L}+)*$/u.test(word) ? word : null;
+/** What the dictionary is asked for: any selection, as one lowercase line without edge punctuation. */
+export function dictionaryTerm(selection: string) {
+  return normalizeWord(selection.replace(/\s+/g, " ")) || null;
+}
+
+/** Headwords are built with the same rule (scripts/dict/build.mjs): letters, digits, apostrophes, hyphens and spaces. */
+function searchable(term: string) {
+  return term.length <= 100 && /^[\p{L}\p{N}][\p{L}\p{M}\p{N}' -]*$/u.test(term);
 }
 
 export async function findDefinitions(word: string, load: (prefix: string) => Promise<DictionaryShard>): Promise<Match[]> {
@@ -37,6 +42,7 @@ export async function findDefinitions(word: string, load: (prefix: string) => Pr
 }
 
 async function resolveDefinitions(word: string, read: (candidate: string) => Promise<DictionaryEntry | undefined>): Promise<Match[]> {
+  if (!searchable(word)) return [];
   const queue = [word];
   const visited = new Set<string>();
   const matches: Match[] = [];
@@ -88,6 +94,7 @@ function onlineShard(language: DictionaryLanguage, revision: string, prefix: str
 }
 
 export async function lookupDictionary(language: DictionaryLanguage, word: string) {
+  if (!searchable(word)) return [];
   const local = await installedCatalog(language).catch(() => undefined);
   if (local) return resolveDefinitions(word, candidate => readOfflineEntry(language, local, candidate));
 

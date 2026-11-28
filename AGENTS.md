@@ -63,7 +63,12 @@ qualquer dependência pendente que bloqueie uma tarefa posterior.
 
 - A seleção do leitor mantém alças nas duas extremidades depois do toque
   prolongado. Arrastar uma alça ou usar as setas com ela em foco ajusta o trecho
-  por palavra. A ação Definir aparece quando o trecho contém uma única palavra.
+  por palavra. A ação Definir aparece para qualquer seleção: o trecho vira um
+  termo (minúsculas, espaços colapsados, sem pontuação nas pontas) e é procurado
+  inteiro no dicionário, que tem entradas com espaço ("de vez em quando"). Sem
+  entrada, ou com texto que não pode ser verbete (vírgulas, mais de 100
+  caracteres), o painel diz "Nenhuma definição encontrada." sem consultar a rede.
+  Não há busca palavra a palavra nem tradução.
 - Gestos de página (`src/features/reader/page-gestures.ts`): toque de até 250 ms
   decide pela zona (30% esquerda volta, 40% centro mostra/esconde as barras, 30%
   direita avança); entre 250 ms e 500 ms nada acontece; segurar 500 ms sem mover

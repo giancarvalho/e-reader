@@ -97,3 +97,25 @@ test("a touch cancelled by Android right after the hold keeps the selection", as
   expect(await selected(frame)).toMatch(/^\p{L}+$/u);
   await expect(menu(page)).toBeVisible();
 });
+
+test("Definir works on a multi-word selection and says nothing was found", async ({ page }) => {
+  const frame = await openChapter(page);
+  await frame.evaluate(() => {
+    const text = document.querySelector("p")!.firstChild!;
+    const from = text.textContent!.indexOf("no alto");
+    const to = text.textContent!.indexOf("colina, e") + "colina, e".length;
+    const range = document.createRange();
+    range.setStart(text, from);
+    range.setEnd(text, to);
+    document.documentElement.dataset.readerSelectable = ""; // as the app does when it selects
+    const selection = document.getSelection()!;
+    selection.removeAllRanges();
+    selection.addRange(range);
+  });
+  const define = page.getByRole("button", { name: "Definir", exact: true });
+  await expect(define).toBeVisible();
+  await define.click();
+  const panel = page.getByRole("dialog", { name: "no alto da colina, e" });
+  await expect(panel).toBeVisible();
+  await expect(panel.getByText("Nenhuma definição encontrada.")).toBeVisible();
+});
