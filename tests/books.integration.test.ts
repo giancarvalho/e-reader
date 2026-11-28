@@ -129,10 +129,14 @@ it("publishes an organizer upload and delivers its bytes only to members", async
     expect((await organizer.rpc("delete_book", removal)).error).toBeNull();
     expect((await member.from("books").select("id").eq("group_id", group)).data).toEqual([]);
     expect((await memberStorage.createSignedUrl(path, 120)).error).toBeTruthy();
-    await memberStorage.remove([path]);
-    expect((await organizerStorage.exists(path)).data).toBe(true);
-    expect((await organizerStorage.remove([path])).error).toBeNull();
-    expect((await organizerStorage.exists(path)).data).toBe(false);
+    // `exists` throws for a missing object in this client version, so look at the folder listing instead.
+    const stored = async () => (await organizerStorage.list(group)).data?.some(file => file.name === `${hash}.epub`);
+    expect((await memberStorage.remove([path])).data).toEqual([]);
+    expect(await stored()).toBe(true);
+    const removed = await organizerStorage.remove([path]);
+    expect(removed.error).toBeNull();
+    expect(removed.data).toHaveLength(1);
+    expect(await stored()).toBe(false);
     expect((await admin.from("annotations").select("id").eq("book_id", hash)).data).toHaveLength(1);
     expect((await admin.from("comments").select("id").eq("book_id", hash)).data).toHaveLength(2);
   } finally {
