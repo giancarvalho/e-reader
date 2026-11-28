@@ -119,3 +119,23 @@ test("Definir works on a multi-word selection and says nothing was found", async
   await expect(panel).toBeVisible();
   await expect(panel.getByText("Nenhuma definição encontrada.")).toBeVisible();
 });
+
+test("the saved-highlight bar leaves by itself after a few seconds", async ({ page }) => {
+  const frame = await openChapter(page);
+  await frame.evaluate(() => {
+    const text = document.querySelector("p")!.firstChild!;
+    const from = text.textContent!.indexOf("alto");
+    const range = document.createRange();
+    range.setStart(text, from);
+    range.setEnd(text, from + 4);
+    document.documentElement.dataset.readerSelectable = ""; // as the app does when it selects
+    const selection = document.getSelection()!;
+    selection.removeAllRanges();
+    selection.addRange(range);
+  });
+  await page.getByRole("button", { name: "Verde", exact: true }).click();
+  await page.keyboard.press("Escape"); // closes the selection menu and leaves the saved bar
+  const saved = page.getByRole("group", { name: "Ações do grifo salvo" });
+  await expect(saved).toBeVisible();
+  await expect(saved).toHaveCount(0, { timeout: 8_000 });
+});
