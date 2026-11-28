@@ -6,6 +6,7 @@ import { Notice } from "@/design-system/components/Notice";
 import { Sheet } from "@/design-system/components/Sheet";
 import { formatPercent } from "@/lib/format";
 import { messages } from "@/lib/messages/pt-br";
+import { isKeyboardFocus, useAutoDismiss } from "@/lib/use-auto-dismiss";
 import { isDarkColor, type ReaderPreferences, type ReadingPosition } from "@/lib/reader/model";
 import type { Annotation } from "@/lib/sync/annotations";
 import { ReaderAppearance } from "./ReaderAppearance";
@@ -14,6 +15,9 @@ import { ReaderBottomBar, ReaderTopBar } from "./ReaderToolbars";
 import styles from "./reader.module.css";
 import { useReaderView } from "./useReaderView";
 import type { ReaderSelection } from "./reader-selection";
+
+/** How long the bars stay after the last touch on them. */
+const controlsHideMs = 3_000;
 
 type Props = {
   title: string;
@@ -43,12 +47,17 @@ export function ReaderCanvas({
   const readerSurface = useRef<HTMLElement>(null);
   const [controls, setControls] = useState(false);
   const [panel, setPanel] = useState<"toc" | "appearance">();
+  // The bars leave by themselves, unless a panel covers them or a keyboard user is on one of their controls.
+  const [barsTouched, setBarsTouched] = useState(0);
+  const [keyboardOnBars, setKeyboardOnBars] = useState(false);
   const { reader } = messages;
   const { mount, viewRef, location, toc, ready, failed, setFailed } = useReaderView({
     file, initialCfi, preferences, annotations, commentCounts, annotationTarget, selectionReset,
     onPosition, onSelection, onAnnotation, onDismissAnnotation, onChapter, onChapters,
     onToggleControls: () => setControls(value => !value),
   });
+
+  useAutoDismiss(controls && !panel && !keyboardOnBars, controlsHideMs, () => setControls(false), barsTouched);
 
   useEffect(() => {
     const surface = readerSurface.current;
@@ -82,7 +91,10 @@ export function ReaderCanvas({
 
   return (
     <section ref={readerSurface} className={styles.reader} data-theme={preferences.theme} data-tone={preferences.theme === "custom" ? (isDarkColor(preferences.background) ? "dark" : "light") : undefined}
-      style={preferences.theme === "custom" ? { "--color-bg": preferences.background, "--color-ink": preferences.ink } as CSSProperties : undefined} aria-label={title}>
+      style={preferences.theme === "custom" ? { "--color-bg": preferences.background, "--color-ink": preferences.ink } as CSSProperties : undefined} aria-label={title}
+      onPointerDownCapture={() => setBarsTouched(count => count + 1)} onKeyDownCapture={() => setBarsTouched(count => count + 1)}
+      onFocusCapture={event => setKeyboardOnBars(Boolean((event.target as Element).closest("header, footer")) && isKeyboardFocus(event.target as Element))}
+      onBlurCapture={() => setKeyboardOnBars(false)}>
       {failed && <div className={styles.state}><Notice live="alert">{reader.failed}</Notice>
         <Link href="/estante">{reader.shelf}</Link></div>}
       <div ref={mount} className={styles.viewport} />

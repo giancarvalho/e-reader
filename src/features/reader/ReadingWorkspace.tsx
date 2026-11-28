@@ -16,6 +16,7 @@ import type { ReaderPreferences, ReadingPosition } from "@/lib/reader/model";
 import type { Annotation, AnnotationColor } from "@/lib/sync/annotations";
 import { logGesture } from "@/lib/gesture-log";
 import { messages } from "@/lib/messages/pt-br";
+import { isKeyboardFocus, useAutoDismiss } from "@/lib/use-auto-dismiss";
 import { keepScreenAwake, useKeepAwakePreference } from "@/lib/wake-lock";
 import { ReaderCanvas } from "./ReaderCanvas";
 import { SelectionHandles } from "./SelectionHandles";
@@ -34,6 +35,9 @@ type Props = {
   onPosition: (position: ReadingPosition) => void;
   onPreferences: (preferences: ReaderPreferences) => void;
 };
+
+/** How long "Grifo salvo / Desfazer" stays. */
+const savedBarHideMs = 5_000;
 
 export function ReadingWorkspace({ title, identity, language, file, cfi, preferences, onPosition, onPreferences }: Props) {
   const [keepAwake] = useKeepAwakePreference();
@@ -65,6 +69,11 @@ export function ReadingWorkspace({ title, identity, language, file, cfi, prefere
   const [chapters, setChapters] = useState<Record<string, Chapter>>({});
   const [currentChapter, setCurrentChapter] = useState<number>();
   const { annotations } = messages;
+
+  const savedBarShown = Boolean(change && !selection && !editing && !lookup);
+  const [keyboardOnSavedBar, setKeyboardOnSavedBar] = useState(false);
+  // The saved-highlight bar only offers Desfazer, so it leaves by itself unless it is busy, failed or in keyboard use.
+  useAutoDismiss(savedBarShown && !quickBusy && !colorFailed && !keyboardOnSavedBar, savedBarHideMs, () => setChange(undefined), change);
 
   function cancel() {
     setAdjusting(false);
@@ -171,7 +180,8 @@ export function ReadingWorkspace({ title, identity, language, file, cfi, prefere
           <AnnotationPanel key={editing.annotation.id} annotation={editing.annotation} noteOnly={editing.noteOnly}
             cancel={cancel} onSave={save} />
         </Sheet>}
-        {change && !selection && !editing && !lookup && <ActionBar label={annotations.savedActions}>
+        {savedBarShown && <ActionBar label={annotations.savedActions}
+          onFocus={event => setKeyboardOnSavedBar(isKeyboardFocus(event.target as Element))} onBlur={() => setKeyboardOnSavedBar(false)}>
           <Notice>{colorFailed ? annotations.saveFailed : annotations.saved}</Notice>
           <Button variant="quiet" disabled={quickBusy} onClick={() => void undo()}>{annotations.undo}</Button>
           <IconButton icon="close" label={messages.reader.closePanel} onClick={() => setChange(undefined)} />

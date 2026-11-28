@@ -68,3 +68,21 @@ test("a hesitant press near the edge neither turns the page nor toggles the bars
   expect(await visibleChapter(page)).toBe("Primeiro capítulo");
   await expect(page.getByRole("button", { name: "Mostrar controles de leitura" })).toBeVisible();
 });
+
+test("the bars close by themselves after 3 seconds, and wait while a panel is open", async ({ page }) => {
+  await openBook(page);
+  const show = page.getByRole("button", { name: "Mostrar controles de leitura" });
+  const hide = page.getByRole("button", { name: "Ocultar controles de leitura" });
+
+  await tap(page, 0.5);
+  await expect(hide).toBeVisible();
+  await expect(show).toBeVisible({ timeout: 6_000 });
+
+  // A panel keeps them from leaving; they count 3 seconds from the moment it closes.
+  await tap(page, 0.5);
+  await page.getByRole("button", { name: "Aparência", exact: true }).click();
+  await page.waitForTimeout(3_500);
+  await page.getByRole("button", { name: "Fechar painel" }).click();
+  await expect(hide).toBeVisible();
+  await expect(show).toBeVisible({ timeout: 6_000 });
+});
