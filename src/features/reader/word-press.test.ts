@@ -52,7 +52,7 @@ describe("long press on a touch screen", () => {
     doc.dispatchEvent(event);
   }
 
-  function setup() {
+  function setup(onRelease: () => void = () => {}) {
     vi.useFakeTimers();
     // The page's own document: a detached one has no window, hence no Selection.
     const doc = document;
@@ -66,7 +66,7 @@ describe("long press on a touch screen", () => {
     };
     Object.defineProperty(Range.prototype, "getClientRects", { configurable: true, value: () => [word] });
     const control = new AbortController();
-    bindWordPress(doc, control.signal, () => {});
+    bindWordPress(doc, control.signal, onRelease);
     return { doc, control };
   }
 
@@ -110,6 +110,44 @@ describe("long press on a touch screen", () => {
     touch(doc, "touchend", 30, 20);
     for (const type of ["mousedown", "mouseup"]) {
       const event = new MouseEvent(type, { bubbles: true, cancelable: true });
+      doc.dispatchEvent(event);
+      expect(event.defaultPrevented).toBe(true);
+    }
+    teardown(control);
+  });
+
+  it("keeps the selection when Android cancels the touch right after the hold", () => {
+    const onRelease = vi.fn();
+    const { doc, control } = setup(onRelease);
+    touch(doc, "touchstart", 30, 20);
+    vi.advanceTimersByTime(holdMs);
+    expect(doc.getSelection()?.toString()).toBe("Alpha");
+    doc.dispatchEvent(new Event("touchcancel", { bubbles: true, cancelable: true }));
+    expect(doc.getSelection()?.toString()).toBe("Alpha");
+    expect(doc.documentElement.hasAttribute("data-reader-word-press")).toBe(false);
+    expect(onRelease).toHaveBeenCalledOnce();
+    teardown(control);
+  });
+
+  it("ignores a cancelled touch that never reached the hold", () => {
+    const onRelease = vi.fn();
+    const { doc, control } = setup(onRelease);
+    touch(doc, "touchstart", 30, 20);
+    vi.advanceTimersByTime(holdMs - 100);
+    doc.dispatchEvent(new Event("touchcancel", { bubbles: true, cancelable: true }));
+    vi.advanceTimersByTime(holdMs);
+    expect(doc.getSelection()?.toString()).toBe("");
+    expect(onRelease).not.toHaveBeenCalled();
+    teardown(control);
+  });
+
+  it("cancels the context menu and the text drag the system starts after a hold", () => {
+    const { doc, control } = setup();
+    touch(doc, "touchstart", 30, 20);
+    vi.advanceTimersByTime(holdMs);
+    doc.dispatchEvent(new Event("touchcancel", { bubbles: true, cancelable: true }));
+    for (const type of ["contextmenu", "dragstart"]) {
+      const event = new Event(type, { bubbles: true, cancelable: true });
       doc.dispatchEvent(event);
       expect(event.defaultPrevented).toBe(true);
     }
