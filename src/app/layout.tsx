@@ -10,7 +10,7 @@ import { messages } from "@/lib/messages/pt-br";
 export const metadata: Metadata = {
   title: messages.title,
   description: messages.description,
-  appleWebApp: { capable: true, title: messages.title },
+  appleWebApp: { capable: true, title: messages.appName },
 };
 
 export const viewport: Viewport = {
