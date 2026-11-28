@@ -7,6 +7,7 @@ import { Text } from "@/design-system/components/Text";
 import { contrastRatio, readerThemes, type ReaderPreferences } from "@/lib/reader/model";
 import { enterFullscreen, fullscreenSupported, leaveFullscreen, readFullscreenPreference, saveFullscreenPreference } from "@/lib/fullscreen";
 import { messages } from "@/lib/messages/pt-br";
+import { useKeepAwakePreference, wakeLockSupported } from "@/lib/wake-lock";
 import styles from "./reader.module.css";
 
 export function ReaderAppearance({ preferences, change }: {
@@ -22,6 +23,7 @@ export function ReaderAppearance({ preferences, change }: {
     if (next) enterFullscreen();
     else leaveFullscreen();
   }
+  const [keepAwake, setKeepAwake] = useKeepAwakePreference();
   function size(value: number) {
     change({ ...preferences, size: Math.min(36, Math.max(12, value)) });
   }
@@ -60,6 +62,14 @@ export function ReaderAppearance({ preferences, change }: {
         <div className={styles.options}>
           <Button variant={fullscreen ? "primary" : "secondary"} aria-pressed={fullscreen} onClick={toggleFullscreen}>
             {fullscreen ? reader.fullscreenOn : reader.fullscreenOff}
+          </Button>
+        </div>
+      </fieldset>}
+      {wakeLockSupported() && <fieldset>
+        <legend>{reader.keepAwake}</legend>
+        <div className={styles.options}>
+          <Button variant={keepAwake ? "primary" : "secondary"} aria-pressed={keepAwake} onClick={() => setKeepAwake(!keepAwake)}>
+            {keepAwake ? reader.keepAwakeOn : reader.keepAwakeOff}
           </Button>
         </div>
       </fieldset>}

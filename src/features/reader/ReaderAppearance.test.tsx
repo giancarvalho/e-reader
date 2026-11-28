@@ -11,6 +11,7 @@ afterEach(() => {
   cleanup();
   Reflect.deleteProperty(document, "fullscreenEnabled");
   Reflect.deleteProperty(document, "fullscreenElement");
+  Reflect.deleteProperty(navigator, "wakeLock");
 });
 
 function Harness({ initial }: { initial: ReaderPreferences }) {
@@ -65,4 +66,21 @@ it("turns the automatic full screen off and on, and remembers it", async () => {
   await userEvent.click(screen.getByRole("button", { name: "Desligada" }));
   expect(localStorage.getItem("reader-fullscreen")).toBe("on");
   expect(enter).toHaveBeenCalled();
+});
+
+it("offers Tela sempre acesa only where the Wake Lock API exists, on by default, and remembers the choice", async () => {
+  const { unmount } = render(<Harness initial={defaultPreferences} />);
+  expect(screen.queryByText("Tela sempre acesa")).toBeNull();
+  unmount();
+
+  Object.defineProperty(navigator, "wakeLock", { configurable: true, value: { request: vi.fn() } });
+  render(<Harness initial={defaultPreferences} />);
+  const group = screen.getByText("Tela sempre acesa").closest("fieldset")!;
+  const button = group.querySelector("button")!;
+  expect(button.textContent).toBe("Ligada");
+  expect(button.getAttribute("aria-pressed")).toBe("true");
+
+  await userEvent.click(button);
+  expect(button.textContent).toBe("Desligada");
+  expect(localStorage.getItem("reader-keep-awake")).toBe("off");
 });
