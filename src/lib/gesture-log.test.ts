@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { appVersion } from "./version";
 import { clearGestureLog, formatDiagnosticReport, logGesture, readGestureLog } from "./gesture-log";
 
 beforeEach(() => vi.useFakeTimers());
@@ -47,6 +48,7 @@ it("formats a readable report with status, device and relative event times", () 
 
   expect(report).toContain("E-reader diagnostic");
   expect(report).toContain("generated: 1970-01-01T00:00:02.000Z");
+  expect(report).toContain(`generated: 1970-01-01T00:00:02.000Z\nrelease: ${appVersion}\n--- status`);
   expect(report).toContain("--- status\nversion: abc\nworker: true");
   expect(report).not.toContain("missing");
   expect(report).toContain("--- device\nstandalone: true");

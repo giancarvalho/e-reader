@@ -98,7 +98,9 @@ qualquer dependência pendente que bloqueie uma tarefa posterior.
   `localStorage` (`e-reader-gesture-log`, até 400 eventos) só tipo de evento,
   coordenadas, tempos e decisões, nunca texto nem posição do livro. A página de
   **Diagnóstico** tem **Copiar diagnóstico**, que junta o estado do app (versão,
-  conexão, service worker, falhas), o aparelho e esse registro, para investigar
+  conexão, service worker, falhas), o aparelho e esse registro, com a linha
+  `release:` (o número de versão do app, como na conta; `app:` e `version:` são o
+  identificador de build), para investigar
   problemas de toque em aparelho real sem ferramentas de desenvolvedor.
 - Capítulo do EPUB: o iframe usa `sandbox="allow-same-origin allow-scripts"`
   porque o WebKit (iOS) não executa os ouvintes que o app registra num documento
