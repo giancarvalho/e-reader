@@ -10,7 +10,7 @@ import { ActionBar } from "@/design-system/components/ActionBar";
 import { IconButton } from "@/design-system/components/IconButton";
 import { Popover } from "@/design-system/components/Popover";
 import { Sheet } from "@/design-system/components/Sheet";
-import { detectDictionaryLanguage, dictionaryWord, type DictionaryLanguage } from "@/lib/dictionary/lookup";
+import { detectDictionaryLanguage, dictionaryTerm, type DictionaryLanguage } from "@/lib/dictionary/lookup";
 import type { ReaderIdentity } from "@/lib/books/local";
 import type { ReaderPreferences, ReadingPosition } from "@/lib/reader/model";
 import type { Annotation, AnnotationColor } from "@/lib/sync/annotations";
@@ -55,7 +55,7 @@ export function ReadingWorkspace({ title, identity, language, file, cfi, prefere
   const [adjusting, setAdjusting] = useState(false);
   const activeChange = change?.row.cfi === selection?.cfi ? change : undefined;
   const selectedHighlight = activeChange?.row ?? rows.find(row => row.cfi === selection?.cfi && row.author_id === identity.user);
-  const word = selection && dictionaryWord(selection.quote);
+  const word = selection && dictionaryTerm(selection.quote);
   const [editing, setEditing] = useState<{ annotation: Annotation; noteOnly: boolean }>();
   const [target, setTarget] = useState<{ cfi: string }>();
   const [chapters, setChapters] = useState<Record<string, Chapter>>({});

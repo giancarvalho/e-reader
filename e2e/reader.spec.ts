@@ -201,7 +201,7 @@ test("opens a local EPUB, navigates its index and restores the last chapter offl
     await expect(dictionary).toHaveCount(0);
     await dragHandle(startHandle, begin);
     await expect.poll(pressSelection).toBe("Segundo capítulo");
-    await expect(menu.getByRole("button", { name: "Definir", exact: true })).toHaveCount(0);
+    await expect(menu.getByRole("button", { name: "Definir", exact: true })).toBeVisible();
     await dragHandle(endHandle, begin);
     await expect.poll(pressSelection).toBe("Segundo");
     await endHandle.press("ArrowRight");
@@ -220,7 +220,7 @@ test("opens a local EPUB, navigates its index and restores the last chapter offl
     });
     await dragHandle(endHandle, { ...word, x: nextLine.x + bounds.x, y: nextLine.y + bounds.y });
     await expect.poll(pressSelection).toMatch(/^capítulo\s+Outra$/);
-    await expect(menu.getByRole("button", { name: "Definir", exact: true })).toHaveCount(0);
+    await expect(menu.getByRole("button", { name: "Definir", exact: true })).toBeVisible();
     await endHandle.press("ArrowLeft");
     await expect.poll(pressSelection).toBe("capítulo");
     await page.getByRole("button", { name: "Definir", exact: true }).click();
@@ -273,7 +273,7 @@ test("opens a local EPUB, navigates its index and restores the last chapter offl
   const blue = page.getByRole("button", { name: "Azul", exact: true });
   const note = page.getByRole("button", { name: "Adicionar nota", exact: true });
   const notePanel = page.getByRole("dialog", { name: "Adicionar nota" });
-  await expect(page.getByRole("button", { name: "Definir", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Definir", exact: true })).toBeVisible();
   await note.click();
   await expect(notePanel.getByText("Âmbar", { exact: true })).toBeVisible();
   await notePanel.getByRole("button", { name: "Cancelar", exact: true }).click();

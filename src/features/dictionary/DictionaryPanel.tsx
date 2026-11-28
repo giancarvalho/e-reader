@@ -14,6 +14,8 @@ import { messages } from "@/lib/messages/pt-br";
 import styles from "./dictionary.module.css";
 
 type Result = Awaited<ReturnType<typeof lookupDictionary>>;
+/** A long selection is looked up whole, but the title only needs its start. */
+const titleMax = 60;
 type Props = { word: string; language: DictionaryLanguage; close: () => void };
 
 export function DictionaryPanel({ word, language, close }: Props) {
@@ -40,7 +42,7 @@ export function DictionaryPanel({ word, language, close }: Props) {
   const canExpand = results.length > 1 || (results[0]?.definitions.length ?? 0) > 2;
 
   return (
-    <Sheet variant="compact" title={word} closeLabel={dictionary.close} onClose={close}>
+    <Sheet variant="compact" title={word.length > titleMax ? `${word.slice(0, titleMax - 1)}…` : word} closeLabel={dictionary.close} onClose={close}>
       <div className={styles.lookup}>
         <Text variant="label" tone="muted">{dictionary.languages[language]}</Text>
         {isError && <div>
