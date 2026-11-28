@@ -4,8 +4,8 @@ import { messages } from "../lib/messages/pt-br";
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/",
-    name: messages.title,
-    short_name: messages.title,
+    name: messages.appName,
+    short_name: messages.appName,
     description: messages.description,
     lang: "pt-BR",
     start_url: "/estante",

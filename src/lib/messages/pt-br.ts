@@ -1,5 +1,7 @@
 export const messages = {
   title: "Shared Margins",
+  /** Name of the installed app (Home Screen label and manifest); the rest of the app keeps the full title. */
+  appName: "Margins",
   description: "Leia EPUBs e compartilhe anotações com seu grupo.",
   home: {
     subtitle: "Um livro. Muitas leituras.",

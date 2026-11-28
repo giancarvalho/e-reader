@@ -115,6 +115,9 @@ qualquer dependência pendente que bloqueie uma tarefa posterior.
   remove atributos `on*` e URLs `javascript:`, e injeta a CSP
   `default-src 'none'`. O e2e confere que um `onerror` do EPUB nunca executa.
   Não afrouxe nenhuma dessas camadas sem rever as outras.
+- Nome do PWA instalado: `Margins` (`messages.appName`), usado no `name` e no
+  `short_name` do manifest e em `apple-mobile-web-app-title`. O restante do app
+  (título das páginas, logo, textos) continua Shared Margins.
 - Instalação do PWA (`src/lib/install`, `src/features/install`): no navegador do
   celular, a primeira abertura da estante logada mostra, uma vez por aparelho
   (`localStorage` `install-hint-seen`), um painel com como instalar. No Android

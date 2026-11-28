@@ -4,7 +4,7 @@ import { seedLibrary } from "./support/library";
 test("starts the installed app at the reading shelf", async ({ request }) => {
   const manifest = await request.get("/manifest.webmanifest");
   expect(manifest.ok()).toBe(true);
-  expect(await manifest.json()).toMatchObject({ id: "/", start_url: "/estante" });
+  expect(await manifest.json()).toMatchObject({ id: "/", start_url: "/estante", name: "Margins", short_name: "Margins" });
 });
 
 test("shows the reading shell in both system themes", async ({ page }) => {
