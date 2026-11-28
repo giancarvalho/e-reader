@@ -1,5 +1,6 @@
 import { getViewport } from "@/design-system/viewport";
 import { isOnline } from "@/lib/online";
+import { appVersion } from "@/lib/version";
 
 // A small on-device ring buffer for diagnosing touch problems on real devices.
 // It records event types, coordinates, timings and decisions only: never book text or positions.
@@ -112,6 +113,7 @@ export function formatDiagnosticReport(status: GestureData, entries: GestureEntr
   return [
     "E-reader diagnostic",
     `generated: ${now.toISOString()}`,
+    `release: ${appVersion}`,
     "--- status",
     ...lines(status),
     "--- device",
