@@ -69,6 +69,8 @@ qualquer dependência pendente que bloqueie uma tarefa posterior.
   entrada, ou com texto que não pode ser verbete (vírgulas, mais de 100
   caracteres), o painel diz "Nenhuma definição encontrada." sem consultar a rede.
   Não há busca palavra a palavra nem tradução.
+  Editar grifo: um lápis (só nos seus grifos), no painel do grifo e na lista de
+  grifos, abre o editor direto, sem menu; é nele que fica **Apagar grifo**.
 - Gestos de página (`src/features/reader/page-gestures.ts`): toque de até 250 ms
   decide pela zona (30% esquerda volta, 40% centro mostra/esconde as barras, 30%
   direita avança); entre 250 ms e 500 ms nada acontece; segurar 500 ms sem mover
@@ -119,7 +121,15 @@ qualquer dependência pendente que bloqueie uma tarefa posterior.
   não reservam espaço. Com os controles fechados, só resta uma linha discreta
   na margem de baixo, sem receber toques: o capítulo ao centro e a porcentagem à
   direita. Um botão invisível (focável, para teclado e leitor de tela) mostra
-  e esconde os controles; para quem toca, valem as zonas da página. Na primeira
+  e esconde os controles; para quem toca, valem as zonas da página. As barras
+  fecham sozinhas 3 s depois do último toque nelas (`useAutoDismiss`,
+  `src/lib/use-auto-dismiss.ts`); não contam enquanto um painel (sumário,
+  Aparência) está aberto, nem com o foco de teclado em um controle delas, e
+  recomeçam a contar quando o painel fecha. A barra "Grifo salvo / Desfazer"
+  também sai sozinha, em 5 s, salvo se estiver ocupada, com erro ou com foco de
+  teclado. O menu da seleção, o painel de comentários e os painéis grandes
+  (sumário, Aparência, lista de grifos, dicionário, editar grifo) não fecham
+  sozinhos. Na primeira
   interação o leitor pede tela cheia (`src/lib/fullscreen.ts`) e a deixa ao
   sair. O painel Aparência tem o botão **Tela cheia** (Ligada por padrão) que
   desliga essa entrada automática e lembra a escolha neste aparelho

@@ -40,4 +40,3 @@
 }
 
 .itemActions button[data-variant="icon"] { gap: var(--space-8); color: var(--color-muted); }
-.itemMenu { grid-column: 1 / -1; justify-self: end; }

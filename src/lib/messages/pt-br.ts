@@ -152,7 +152,6 @@ export const messages = {
   comments: {
     label: "Comentários",
     thread: "Comentários do grifo",
-    options: "Opções do grifo",
     empty: "Ainda não há respostas.",
     you: "Você",
     member: "Membro do grupo",

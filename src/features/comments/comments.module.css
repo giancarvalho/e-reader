@@ -51,7 +51,6 @@
 }
 .toolbar { margin-inline-start: auto; }
 .toolbar button[data-variant="icon"], .replies button[data-variant="icon"] { color: var(--color-muted); }
-.menu { align-self: end; }
 .composer {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
