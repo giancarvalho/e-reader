@@ -131,6 +131,11 @@ qualquer dependência pendente que bloqueie uma tarefa posterior.
   `release:` (o número de versão do app, como na conta; `app:` e `version:` são o
   identificador de build), para investigar
   problemas de toque em aparelho real sem ferramentas de desenvolvedor.
+  O apagar grifo também deixa rastro (só flags, nunca texto nem ids):
+  `annotation-open`, `annotation-edit-open`, `annotation-save` (início e fim,
+  com `deleted` e `ok`), `store-save-failed` (nome do erro), `annotation-draw`
+  (quantos grifos foram apagados da tela e se algum apagamento falhou) e
+  `annotation-draw-stalled` (o desenho dos grifos ficou preso por mais de 3 s).
 - Capítulo do EPUB: o iframe usa `sandbox="allow-same-origin allow-scripts"`
   porque o WebKit (iOS) não executa os ouvintes que o app registra num documento
   cujo frame não pode rodar scripts, o que desativava todo toque no texto. Por

@@ -14,6 +14,7 @@ import { detectDictionaryLanguage, dictionaryTerm, type DictionaryLanguage } fro
 import type { ReaderIdentity } from "@/lib/books/local";
 import type { ReaderPreferences, ReadingPosition } from "@/lib/reader/model";
 import type { Annotation, AnnotationColor } from "@/lib/sync/annotations";
+import { logGesture } from "@/lib/gesture-log";
 import { messages } from "@/lib/messages/pt-br";
 import { keepScreenAwake, useKeepAwakePreference } from "@/lib/wake-lock";
 import { ReaderCanvas } from "./ReaderCanvas";
@@ -91,6 +92,7 @@ export function ReadingWorkspace({ title, identity, language, file, cfi, prefere
   }
 
   function edit(annotation: Annotation, noteOnly = false) {
+    logGesture("annotation-edit-open", { noteOnly });
     cancel();
     setChange(undefined);
     setEditing({ annotation, noteOnly });

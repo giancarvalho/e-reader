@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { isOnline, onDisconnect, onReconnect } from "../online";
 import { recordDiagnostic } from "../diagnostics";
+import { logGesture } from "../gesture-log";
 import type { ReaderIdentity } from "../books/local";
 import { createBookSyncStore } from "./annotation-store";
 import { syncAnnotations, type AnnotationCursor, type RemoteRow, type SyncRow } from "./annotations";
@@ -95,7 +96,8 @@ export function useBookSync<Row extends SyncRow>(
       setRows(await store.list());
       void sync().catch(() => setStatus("error"));
       return true;
-    } catch {
+    } catch (error) {
+      logGesture("store-save-failed", { store: database, error: error instanceof Error ? error.name : typeof error });
       setStatus("error");
       return false;
     }
