@@ -6,6 +6,7 @@ const paths = {
   diagnostics: "M3 12h4l3-6 4 12 3-6h4",
   close: "M6 6l12 12M18 6L6 18",
   reply: "M9 10l-5 4 5 4M4 14h10a5 5 0 0 0 0-10",
+  pencil: "M16.5 4.5a2.1 2.1 0 0 1 3 3L8 19l-4.5 1L4.5 15.5 16.5 4.5ZM14 7l3 3",
   trash: "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5m4-5v5",
   conversation: "M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l1.5-3a7.5 7.5 0 1 1 13.5-4.5Z",
   more: "M5 12h.01m7 0h.01m7 0h.01",

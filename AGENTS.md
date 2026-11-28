@@ -69,6 +69,8 @@ qualquer dependência pendente que bloqueie uma tarefa posterior.
   entrada, ou com texto que não pode ser verbete (vírgulas, mais de 100
   caracteres), o painel diz "Nenhuma definição encontrada." sem consultar a rede.
   Não há busca palavra a palavra nem tradução.
+  Editar grifo: um lápis (só nos seus grifos), no painel do grifo e na lista de
+  grifos, abre o editor direto, sem menu; é nele que fica **Apagar grifo**.
 - Gestos de página (`src/features/reader/page-gestures.ts`): toque de até 250 ms
   decide pela zona (30% esquerda volta, 40% centro mostra/esconde as barras, 30%
   direita avança); entre 250 ms e 500 ms nada acontece; segurar 500 ms sem mover

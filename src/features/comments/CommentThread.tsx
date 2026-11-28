@@ -4,7 +4,6 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { flushSync } from "react-dom";
 import { getNoteAuthor } from "@/features/annotations";
 import { Avatar } from "@/design-system/components/Avatar";
-import { Button } from "@/design-system/components/Button";
 import { IconButton } from "@/design-system/components/IconButton";
 import { Popover } from "@/design-system/components/Popover";
 import { List, ListItem } from "@/design-system/components/List";
@@ -37,7 +36,6 @@ export function CommentThread({ identity, annotation, rows, save, close, anchor,
   const [reply, setReply] = useState("");
   const [busy, setBusy] = useState(false);
   const { comments } = messages;
-  const [menu, setMenu] = useState(false);
   const thread = rows.filter(row => row.annotation_id === annotation.id && !row.deleted_at)
     .sort((a, b) => a.created_at.localeCompare(b.created_at) || a.id.localeCompare(b.id));
 
@@ -101,12 +99,10 @@ export function CommentThread({ identity, annotation, rows, save, close, anchor,
                   replyField.current?.focus({ preventScroll: true });
                 }
               }} />
-            {edit && <IconButton icon="more" label={comments.options} aria-expanded={menu}
-              onClick={() => setMenu(value => !value)} />}
+            {edit && <IconButton icon="pencil" label={messages.annotations.edit} onClick={edit} />}
             <IconButton icon="close" label={comments.close} onClick={close} />
           </div>
         </div>
-        {menu && edit && <div className={styles.menu}><Button variant="quiet" onClick={edit}>{messages.annotations.edit}</Button></div>}
         {(annotation.note || thread.length > 0) && <div className={styles.replies}>
           {annotation.note && <Text>{annotation.note}</Text>}
           {thread.length > 0 && <List>
