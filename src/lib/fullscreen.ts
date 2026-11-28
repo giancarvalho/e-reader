@@ -34,3 +34,24 @@ export function leaveFullscreen() {
   if (typeof document === "undefined" || !document.fullscreenElement) return;
   void document.exitFullscreen().catch(() => undefined);
 }
+
+/**
+ * Full screen is only allowed from a tap, so the first one asks for it, once per reader opening, if the person wants
+ * it. `stop` removes the listener and leaves full screen.
+ */
+export function enterFullscreenOnFirstTap() {
+  let asked = false;
+  const request = () => {
+    if (asked) return;
+    asked = true;
+    if (readFullscreenPreference()) enterFullscreen();
+  };
+  window.addEventListener("pointerup", request, { once: true });
+  return {
+    request,
+    stop() {
+      window.removeEventListener("pointerup", request);
+      leaveFullscreen();
+    },
+  };
+}

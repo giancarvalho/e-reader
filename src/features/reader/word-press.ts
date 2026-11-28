@@ -10,6 +10,21 @@ export function pressInProgress(doc: Document) {
   return doc.documentElement.matches("[data-reader-word-press], [data-reader-range-adjusting]");
 }
 
+/** Whether the app itself owns the selection (a hold or a handle made it), as opposed to a mouse drag on desktop. */
+export function appOwnsSelection(doc: Document) {
+  return doc.documentElement.hasAttribute("data-reader-selectable");
+}
+
+/**
+ * Whether this chapter is being selected: a hold is turning into a selection, a handle is being dragged, or the app's
+ * selection is still open (words selected, the menu and handles on screen). While it is, selecting owns the input
+ * and page turns by gesture stay off; a tap, the menu's close button or Escape end the selection and bring them back.
+ */
+export function selectingText(doc: Document) {
+  return doc.documentElement.matches('[data-reader-word-press="selecting"], [data-reader-range-adjusting]')
+    || (appOwnsSelection(doc) && !(doc.getSelection()?.isCollapsed ?? true));
+}
+
 export function wordAtPoint(doc: Document, x: number, y: number, snap = false) {
   const caret = doc.caretPositionFromPoint?.(x, y);
   const legacy = caret ? null : doc.caretRangeFromPoint?.(x, y);

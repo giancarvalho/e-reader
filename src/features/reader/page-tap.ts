@@ -1,11 +1,12 @@
 import { describeViewport, logGesture, type GestureData } from "@/lib/gesture-log";
 import { tapZone } from "./page-gestures";
-import { recentPress, type PressRecord } from "./word-press";
+import { appOwnsSelection, recentPress, type PressRecord } from "./word-press";
 
 type PageTapOptions = {
   content: HTMLElement | null;
   isCancelled: () => boolean;
   selectionShown: () => boolean;
+  dismissSelection: () => void;
   dismissAnnotation: () => boolean;
   toggleControls: () => void;
   turn: (direction: "prev" | "next") => void;
@@ -37,6 +38,12 @@ export function createPageTap(options: PageTapOptions) {
           : options.selectionShown() ? "selection-open" : undefined;
     if (blocker || !area || !bounds) {
       logGesture("tap-ignored", { source, reason: blocker });
+      // A tap while the app's own selection is open ends it, so page gestures come back right away.
+      // A mouse drag on desktop ends in a click too, and that selection must stay.
+      if ((blocker === "text-selected" || blocker === "selection-open") && appOwnsSelection(doc)) {
+        logGesture("selection-dismissed", { source });
+        options.dismissSelection();
+      }
       return;
     }
     const fraction = (bounds.left + clientX - area.left) / area.width;
