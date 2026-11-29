@@ -203,7 +203,7 @@ As respostas têm um nível só: cada grifo tem um fio de comentários, sem resp
 | `group_invites` | Organizador | Organizador |
 | `memberships` | Membros do grupo | Ninguém direto; só `join_group` |
 | `books` | Membros | Organizador |
-| `annotations` e `comments` | Membros | O autor, apenas as próprias linhas (`author_id = auth.uid()`); apagar é marcar `deleted_at` |
+| `annotations` e `comments` | Membros | O autor, apenas as próprias linhas (`author_id = auth.uid()`); apagar é marcar `deleted_at`. Em `comments`, o autor também reescreve o `text` da própria resposta (sem marca de "editado"): o trigger `stamp_comment` carimba um novo `updated_at` para a edição chegar aos outros aparelhos, e uma resposta apagada fica congelada |
 | `progress` | Só o dono | Só o dono |
 | Storage (bucket `books`, caminho `<group_id>/<file_hash>.epub`) | Membros do grupo do caminho | Organizador |
 | user\_preferences | Só o dono | Só o dono |
