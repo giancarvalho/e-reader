@@ -58,3 +58,4 @@
   gap: var(--space-8);
 }
 .composer textarea { resize: none; }
+.editorActions { display: flex; }

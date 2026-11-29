@@ -14,6 +14,7 @@ import type { ReaderIdentity } from "@/lib/books/local";
 import { isOnline, onReconnect } from "@/lib/online";
 import { messages } from "@/lib/messages/pt-br";
 import type { Annotation } from "@/lib/sync/annotations";
+import { ReplyEditor } from "./ReplyEditor";
 import type { Comment } from "./types";
 import styles from "./comments.module.css";
 
@@ -34,6 +35,7 @@ export function CommentThread({ identity, annotation, rows, save, close, anchor,
   const replyField = useRef<HTMLTextAreaElement>(null);
   const replyButton = useRef<HTMLButtonElement>(null);
   const [reply, setReply] = useState("");
+  const [editing, setEditing] = useState<string>();
   const [busy, setBusy] = useState(false);
   const { comments } = messages;
   const thread = rows.filter(row => row.annotation_id === annotation.id && !row.deleted_at)
@@ -113,10 +115,20 @@ export function CommentThread({ identity, annotation, rows, save, close, anchor,
                 <ListItem key={row.id} divided>
                   <div className={styles.header}>
                     <div className={styles.author}><Avatar src={row.avatar} name={name} /><Text>{name}</Text></div>
-                    {own && <IconButton icon="trash" label={comments.remove}
-                      onClick={async () => setFailed(!await save({ ...row, deleted_at: new Date().toISOString() }))} />}
+                    {own && editing !== row.id && <div className={styles.toolbar}>
+                      <IconButton icon="pencil" label={comments.edit} onClick={() => setEditing(row.id)} />
+                      <IconButton icon="trash" label={comments.remove}
+                        onClick={async () => setFailed(!await save({ ...row, deleted_at: new Date().toISOString() }))} />
+                    </div>}
                   </div>
-                  <Text>{row.text}</Text>
+                  {editing === row.id
+                    ? <ReplyEditor initial={row.text} cancel={() => setEditing(undefined)}
+                      save={async text => {
+                        const stored = await save({ ...row, text });
+                        setFailed(!stored);
+                        return stored;
+                      }} />
+                    : <Text>{row.text}</Text>}
                 </ListItem>
               );
             })}
