@@ -91,7 +91,7 @@ Ordem por dependência e retorno. Cada PR remove suas entradas da linha de base.
 | B9 | `Popover`/`FloatingPanel` | `.bubble`, `.selectionMenu`, `.savedNotice` | usa B1; extrai foco, Esc, clique fora e posicionamento do `CommentThread`; **último** por mexer no teclado virtual |
 | B10 | Quebrar `ReaderCanvas` e `CommentThread` em partes | arquivos acima do limite | sem mudança de comportamento; testes antes |
 
-Fora do escopo desta trilha por ganho baixo: fábrica para `pushAnnotation`/`pushComment` (só duas instâncias; reavaliar na terceira tabela) e o hook genérico `useAsync` (os casos têm particularidades demais).
+Fora do escopo desta trilha por ganho baixo: fábrica completa para `pushAnnotation`/`pushComment`/`pushReaction` (na terceira tabela, `reactions`, só a guarda de escopo e o cliente verificado foram extraídos, em `clientForOwnRow`; o resto do upsert difere em cada tabela) e o hook genérico `useAsync` (os casos têm particularidades demais).
 
 ## 4. Critérios de pronto e métricas
 

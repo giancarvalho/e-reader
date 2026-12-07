@@ -1,6 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import { expect, it } from "vitest";
+import { reactionId } from "../src/features/comments/reactions";
 
 it("publishes an organizer upload and delivers its bytes only to members", async () => {
   const url = process.env.SUPABASE_URL;
@@ -111,6 +112,18 @@ it("publishes an organizer upload and delivers its bytes only to members", async
     expect(thread).toMatchObject({ error: null, data: [
       { id: reply.id, text: "Group response" }, { id: answer.id, text: "Author response" },
     ] });
+    // A reaction's id is derived in the app and checked by the database; the two must agree.
+    const heart = await reactionId(answer.id, otherId!, "❤️");
+    const reaction = { id: heart, comment_id: answer.id, group_id: group, book_id: hash, author_id: otherId, emoji: "❤️" };
+    expect((await otherMember.from("reactions").upsert(reaction)).error).toBeNull();
+    expect((await otherMember.from("reactions").upsert({ ...reaction, deleted_at: new Date().toISOString() })).error).toBeNull();
+    expect((await otherMember.from("reactions").upsert(reaction)).error).toBeNull();
+    expect(await member.rpc("list_reaction_changes", changes)).toMatchObject({
+      error: null, data: [{ id: heart, emoji: "❤️", deleted_at: null }],
+    });
+    expect((await member.from("reactions").upsert(reaction)).error).not.toBeNull();
+    expect((await otherMember.from("reactions").upsert({ ...reaction, id: randomUUID() })).error).not.toBeNull();
+    expect((await outsider.rpc("list_reaction_changes", changes)).data).toEqual([]);
     expect((await otherMember.from("comments").upsert({
       ...reply, deleted_at: new Date().toISOString(),
     })).error).toBeNull();

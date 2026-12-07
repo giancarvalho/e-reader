@@ -10,6 +10,7 @@ const paths = {
   trash: "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5m4-5v5",
   conversation: "M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l1.5-3a7.5 7.5 0 1 1 13.5-4.5Z",
   more: "M5 12h.01m7 0h.01m7 0h.01",
+  plus: "M12 5v14M5 12h14",
   send: "m4 4 16 8-16 8 3-8-3-8Zm3 8h13",
   install: "M12 4v11m-4-4 4 4 4-4M5 20h14",
 } as const;

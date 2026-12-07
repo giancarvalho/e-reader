@@ -1,0 +1,77 @@
+.chip {
+  --chip-size: 2rem;
+  --chip-border: 1px;
+  /* How far the touch target extends past the pill; the border is outside the area the inset is measured from. */
+  --chip-reach: calc((var(--touch-target) - var(--chip-size)) / 2 + var(--chip-border));
+
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
+  block-size: var(--chip-size);
+  padding: 0 var(--space-12);
+  font: var(--font-caption) var(--font-ui);
+  font-weight: 600;
+  color: var(--color-muted);
+  background: transparent;
+  border: var(--chip-border) solid color-mix(in srgb, var(--color-muted) 40%, transparent);
+  border-radius: var(--radius-round);
+  cursor: pointer;
+  transition: background var(--transition-short), border-color var(--transition-short), color var(--transition-short);
+}
+
+/* The pill is small, the touch target is not: the invisible area reaches the 44 px minimum. */
+.chip::after {
+  content: "";
+  position: absolute;
+  inset: calc(var(--chip-reach) * -1) 0;
+}
+
+.chip:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--color-ink) 8%, transparent);
+}
+
+.chip[aria-pressed="true"] {
+  color: var(--color-accent-text);
+  background: color-mix(in srgb, var(--color-accent) 14%, transparent);
+  border-color: var(--color-accent);
+}
+
+.chip:focus-visible {
+  outline: var(--focus-ring) solid var(--color-accent-text);
+  outline-offset: var(--focus-ring);
+}
+
+.chip:disabled {
+  cursor: default;
+  opacity: var(--control-disabled-opacity);
+}
+
+.chip[data-variant="add"] {
+  inline-size: var(--chip-size);
+  padding: 0;
+  border-style: dashed;
+}
+
+.chip[data-variant="add"]::after {
+  inset: calc(var(--chip-reach) * -1);
+}
+
+.chip[data-variant="add"][aria-expanded="true"] {
+  color: var(--color-accent-text);
+  border-style: solid;
+  border-color: var(--color-accent);
+}
+
+.chip[data-variant="choice"] {
+  inline-size: var(--touch-target);
+  block-size: var(--touch-target);
+  padding: 0;
+  font-size: 1.375rem;
+  border-color: transparent;
+}
+
+.chip[data-variant="choice"]::after {
+  inset: 0;
+}

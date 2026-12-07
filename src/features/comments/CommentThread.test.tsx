@@ -13,6 +13,7 @@ beforeAll(() => {
 });
 afterEach(cleanup);
 
+const noReactions = { rows: [], save: async () => true };
 const identity = { user: "me", group: "g", hash: "b" };
 const annotation: Annotation = {
   id: "a", group_id: "g", book_id: "b", author_id: "other", cfi: "c", color: "amber",
@@ -20,7 +21,7 @@ const annotation: Annotation = {
 };
 
 function open(row: Annotation, edit?: () => void) {
-  render(<CommentThread identity={identity} annotation={row} rows={[]} save={async () => true} close={() => undefined} edit={edit} />);
+  render(<CommentThread identity={identity} annotation={row} rows={[]} save={async () => true} reactions={noReactions} close={() => undefined} edit={edit} />);
 }
 
 it("says who highlighted a passage that has no note", () => {
@@ -61,7 +62,7 @@ const reply = (id: string, author: string, text: string): Comment => ({
 
 function thread(save = vi.fn<(row: Comment) => Promise<boolean>>(async () => true), close = vi.fn()) {
   const rows = [reply("1", "me", "Primeira"), reply("2", "other", "De outra pessoa")];
-  render(<CommentThread identity={identity} annotation={annotation} rows={rows} save={save} close={close} />);
+  render(<CommentThread identity={identity} annotation={annotation} rows={rows} save={save} reactions={noReactions} close={close} />);
   return { save, close };
 }
 
