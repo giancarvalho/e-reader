@@ -56,7 +56,8 @@
 /* A quiet line in the page margin: pages left on the left, the chapter in the middle, how far along on the right. */
 .progress {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr);
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  column-gap: var(--space-8);
   align-items: baseline;
   box-sizing: border-box;
   padding: var(--space-8) 5%;
@@ -87,6 +88,7 @@
   grid-column: 1;
   justify-self: start;
   min-inline-size: 0;
+  max-inline-size: 100%;
   padding: 0;
   overflow: hidden;
   border: 0;
