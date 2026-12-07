@@ -53,10 +53,11 @@
 .tools { display: flex; justify-content: space-between; }
 .tools button { padding-inline: var(--space-8); }
 
-/* A quiet line in the page margin: the chapter in the middle, how far along on the right. It never takes taps. */
+/* A quiet line in the page margin: pages left on the left, the chapter in the middle, how far along on the right. */
 .progress {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr);
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  column-gap: var(--space-8);
   align-items: baseline;
   box-sizing: border-box;
   padding: var(--space-8) 5%;
@@ -65,13 +66,14 @@
   pointer-events: none;
 }
 
-.progress span {
+.progress > * { font-variant-numeric: tabular-nums; }
+
+.percent {
   grid-column: 3;
   justify-self: end;
-  font-variant-numeric: tabular-nums;
 }
 
-.progress span:first-child:not(:last-child) {
+.chapter {
   grid-column: 2;
   justify-self: stretch;
   overflow: hidden;
@@ -79,6 +81,35 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* The only part of the line that takes taps. Its touch area grows past the text without moving the line. */
+.pageStatus {
+  position: relative;
+  grid-column: 1;
+  justify-self: start;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.pageStatus::after {
+  position: absolute;
+  inset-block: calc((1lh - var(--touch-target)) / 2);
+  inset-inline: calc(-1 * var(--space-8));
+  content: "";
+}
+
+.pageStatus:focus-visible { outline: var(--focus-ring) solid var(--color-accent-text); outline-offset: var(--focus-ring); }
 
 .toggle {
   position: absolute;
