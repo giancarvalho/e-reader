@@ -2,12 +2,12 @@
 
 import type { ReaderIdentity } from "@/lib/books/local";
 import { getVerifiedReaderClient } from "@/lib/supabase/server";
+import { clientForOwnRow } from "@/lib/sync/own-row-client";
 import { withProfiles } from "@/lib/sync/with-profiles";
 import type { Annotation, AnnotationCursor, RemoteAnnotation } from "@/lib/sync/annotations";
 
 export async function pushAnnotation(identity: ReaderIdentity, row: Annotation): Promise<RemoteAnnotation | null> {
-  if (row.author_id !== identity.user || row.group_id !== identity.group || row.book_id !== identity.hash) return null;
-  const client = await getVerifiedReaderClient(identity);
+  const client = await clientForOwnRow(identity, row);
   if (!client) return null;
   const result = await client.from("annotations").upsert({
     id: row.id, group_id: row.group_id, book_id: row.book_id, author_id: row.author_id,

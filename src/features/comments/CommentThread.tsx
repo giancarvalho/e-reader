@@ -14,8 +14,9 @@ import type { ReaderIdentity } from "@/lib/books/local";
 import { isOnline, onReconnect } from "@/lib/online";
 import { messages } from "@/lib/messages/pt-br";
 import type { Annotation } from "@/lib/sync/annotations";
+import { ReactionBar } from "./ReactionBar";
 import { ReplyEditor } from "./ReplyEditor";
-import type { Comment } from "./types";
+import type { Comment, Reaction } from "./types";
 import styles from "./comments.module.css";
 
 type Props = {
@@ -23,12 +24,13 @@ type Props = {
   annotation: Annotation;
   rows: Comment[];
   save: (row: Comment) => Promise<boolean>;
+  reactions: { rows: Reaction[]; save: (row: Reaction) => Promise<boolean> };
   close: () => void;
   anchor?: () => { x: number; top: number; bottom: number } | undefined;
   edit?: () => void;
 };
 
-export function CommentThread({ identity, annotation, rows, save, close, anchor, edit }: Props) {
+export function CommentThread({ identity, annotation, rows, save, reactions, close, anchor, edit }: Props) {
   const [author, setAuthor] = useState<{ name?: string | null; avatar?: string | null }>();
   const [composing, setComposing] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -129,6 +131,7 @@ export function CommentThread({ identity, annotation, rows, save, close, anchor,
                         return stored;
                       }} />
                     : <Text>{row.text}</Text>}
+                  <ReactionBar identity={identity} commentId={row.id} rows={reactions.rows} save={reactions.save} />
                 </ListItem>
               );
             })}

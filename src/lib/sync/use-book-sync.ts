@@ -12,7 +12,7 @@ type SyncStatus = "idle" | "offline" | "syncing" | "error";
 
 export function useBookSync<Row extends SyncRow>(
   identity: ReaderIdentity,
-  database: "e-reader-annotations" | "e-reader-comments",
+  database: "e-reader-annotations" | "e-reader-comments" | "e-reader-reactions",
   transport: {
     send(identity: ReaderIdentity, row: Row): Promise<RemoteRow<Row> | null>;
     read(identity: ReaderIdentity, cursor: AnnotationCursor | null): Promise<RemoteRow<Row>[] | null>;

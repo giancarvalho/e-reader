@@ -104,6 +104,18 @@ qualquer dependência pendente que bloqueie uma tarefa posterior.
   `contextmenu` e `dragstart` recebem `preventDefault`. Um cancelamento antes
   dos 500 ms só reinicia a pressão. `e2e/reader-selection.spec.ts` cobre o iOS no
   WebKit e o cancelamento do Android no Chromium.
+- Reações (`reactions`, `src/features/comments`): só nas respostas, abaixo de cada
+  uma. Um chip por emoji com a contagem; o seu fica em terracota; tocar reage ou
+  tira a reação; segurar 500 ms mostra quem reagiu (sem hover); o "+" abre a faixa
+  de escolha. A lista oferecida é `reactionEmojis` em `reactions.ts`, **o único
+  lugar a editar para oferecer mais emojis**: o banco só confere que o valor é um
+  texto curto e sem espaços, então ampliar a lista não exige migration, e reações
+  já gravadas com um emoji que saiu da lista continuam aparecendo. Cada reação é
+  uma linha por (resposta, pessoa, emoji) com `id` derivado desses três
+  (`reactionId` no app, `private.reaction_id` no banco; um teste de integração
+  confere que os dois concordam); remover marca `deleted_at` e reagir de novo
+  restaura a mesma linha. Reagir grava no aparelho e sincroniza depois, como os
+  comentários.
 - Exclusão de livros: só o organizador exclui, em **Organizar livros** > **Excluir
   livro**, com confirmação. É uma exclusão lógica: `books.deleted_at` esconde o
   livro da estante (a política `books_read` filtra `deleted_at is null`) e o

@@ -2,6 +2,8 @@ import { notFound } from "next/navigation";
 import { Avatar } from "@/design-system/components/Avatar";
 import { BookCard } from "@/design-system/components/BookCard";
 import { Button } from "@/design-system/components/Button";
+import { Chip } from "@/design-system/components/Chip";
+import { Icon } from "@/design-system/components/Icon";
 import { Notice } from "@/design-system/components/Notice";
 import { ColorField } from "@/design-system/components/ColorField";
 import { Section } from "@/design-system/components/Section";
@@ -71,6 +73,13 @@ export default function DesignCatalog() {
             <LinkButton href="#">{catalog.primary}</LinkButton>
             <LinkButton href="#" variant="secondary">{catalog.secondary}</LinkButton>
             <LinkButton href="#" variant="quiet">{catalog.quiet}</LinkButton>
+          </div>
+          <div className={styles.actions}>
+            <Chip label={catalog.chip} pressed>❤️ 2</Chip>
+            <Chip label={catalog.chip} pressed={false}>😮 1</Chip>
+            <Chip label={catalog.add} variant="add" aria-expanded={false}><Icon name="plus" /></Chip>
+            <Chip label={catalog.chip} variant="choice" pressed={false}>👍</Chip>
+            <Chip label={catalog.chip} disabled>😂 1</Chip>
           </div>
           <Progress label={catalog.progress} value={0.4} valueText="40%" />
           <div className={styles.actions}>
