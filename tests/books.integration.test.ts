@@ -117,7 +117,8 @@ it("publishes an organizer upload and delivers its bytes only to members", async
     const reaction = { id: heart, comment_id: answer.id, group_id: group, book_id: hash, author_id: otherId, emoji: "❤️" };
     expect((await otherMember.from("reactions").upsert(reaction)).error).toBeNull();
     expect((await otherMember.from("reactions").upsert({ ...reaction, deleted_at: new Date().toISOString() })).error).toBeNull();
-    expect((await otherMember.from("reactions").upsert(reaction)).error).toBeNull();
+    // The app always sends `deleted_at`, so reacting again clears it on the same row.
+    expect((await otherMember.from("reactions").upsert({ ...reaction, deleted_at: null })).error).toBeNull();
     expect(await member.rpc("list_reaction_changes", changes)).toMatchObject({
       error: null, data: [{ id: heart, emoji: "❤️", deleted_at: null }],
     });
