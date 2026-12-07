@@ -3,14 +3,14 @@
 import type { ReaderIdentity } from "@/lib/books/local";
 import { getVerifiedReaderClient } from "@/lib/supabase/server";
 import type { AnnotationCursor, RemoteRow } from "@/lib/sync/annotations";
+import { clientForOwnRow } from "@/lib/sync/own-row-client";
 import { withProfiles } from "@/lib/sync/with-profiles";
 import type { Comment } from "./types";
 
 const fields = "id,annotation_id,group_id,book_id,author_id,text,created_at,updated_at,deleted_at";
 
 export async function pushComment(identity: ReaderIdentity, row: Comment): Promise<RemoteRow<Comment> | null> {
-  if (row.author_id !== identity.user || row.group_id !== identity.group || row.book_id !== identity.hash) return null;
-  const client = await getVerifiedReaderClient(identity);
+  const client = await clientForOwnRow(identity, row);
   if (!client) return null;
 
   const { data: parent } = await client.from("annotations").select("deleted_at")

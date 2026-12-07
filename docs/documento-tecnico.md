@@ -189,6 +189,7 @@ Toda tabela de conteúdo carrega `group_id`, mesmo com um único grupo no MVP, p
 | `books` | `id`, `group_id`, `file_hash` (SHA-256), `title`, `author`, `language`, `file_path`, `cover_path`, `position`, `is_current` | `(group_id, file_hash)` único. |
 | `annotations` | `id`, `group_id`, `book_id`, `author_id`, `cfi`, `color`, `quote_text`, `note`, `updated_at`, `deleted_at` | O grifo e a nota do próprio autor. |
 | `comments` | `id`, `group_id`, `book_id`, `annotation_id`, `author_id`, `text`, `created_at`, `updated_at`, `deleted_at` | Respostas de qualquer membro a um grifo, em fio plano e ordem cronológica. |
+| `reactions` | `id`, `group_id`, `book_id`, `comment_id`, `author_id`, `emoji`, `created_at`, `updated_at`, `deleted_at` | Reações (emoji) a uma resposta, uma linha por `(resposta, pessoa, emoji)`. O `id` é derivado dessas três coisas (SHA-256, ver `private.reaction_id` e `reactionId` em `src/features/comments/reactions.ts`), então reagir de novo ou de dois aparelhos cai na mesma linha. Remover marca `deleted_at` e reagir outra vez restaura a linha. |
 | `progress` | `user_id`, `book_id`, `group_id`, `cfi`, `fraction`, `updated_at` | Chave `(user_id, group_id, book_id)`. Privada. |
 | user\_preferences | user\_id (chave), theme, custom\_bg, custom\_ink, font\_size, font\_family, updated\_at | Uma linha por pessoa; vale em todos os aparelhos. Privada. |
 
@@ -203,7 +204,7 @@ As respostas têm um nível só: cada grifo tem um fio de comentários, sem resp
 | `group_invites` | Organizador | Organizador |
 | `memberships` | Membros do grupo | Ninguém direto; só `join_group` |
 | `books` | Membros | Organizador |
-| `annotations` e `comments` | Membros | O autor, apenas as próprias linhas (`author_id = auth.uid()`); apagar é marcar `deleted_at`. Em `comments`, o autor também reescreve o `text` da própria resposta (sem marca de "editado"): o trigger `stamp_comment` carimba um novo `updated_at` para a edição chegar aos outros aparelhos, e uma resposta apagada fica congelada |
+| `annotations`, `comments` e `reactions` | Membros | O autor, apenas as próprias linhas (`author_id = auth.uid()`); apagar é marcar `deleted_at`. Em `comments`, o autor também reescreve o `text` da própria resposta (sem marca de "editado"): o trigger `stamp_comment` carimba um novo `updated_at` para a edição chegar aos outros aparelhos, e uma resposta apagada fica congelada |
 | `progress` | Só o dono | Só o dono |
 | Storage (bucket `books`, caminho `<group_id>/<file_hash>.epub`) | Membros do grupo do caminho | Organizador |
 | user\_preferences | Só o dono | Só o dono |

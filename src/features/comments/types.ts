@@ -7,3 +7,11 @@ export type Comment = SyncRow & {
   name?: string | null;
   avatar?: string | null;
 };
+
+export type Reaction = SyncRow & {
+  comment_id: string;
+  emoji: string;
+  created_at: string;
+  name?: string | null;
+  avatar?: string | null;
+};

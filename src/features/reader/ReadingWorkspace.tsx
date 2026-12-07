@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AnnotationColors, AnnotationList, AnnotationPanel, useAnnotations } from "@/features/annotations";
 import { DictionaryPanel } from "@/features/dictionary";
-import { CommentThread, useComments } from "@/features/comments";
+import { CommentThread, useComments, useReactions } from "@/features/comments";
 import { Button } from "@/design-system/components/Button";
 import { Notice } from "@/design-system/components/Notice";
 import { ActionBar } from "@/design-system/components/ActionBar";
@@ -44,6 +44,7 @@ export function ReadingWorkspace({ title, identity, language, file, cfi, prefere
   useEffect(() => (keepAwake ? keepScreenAwake() : undefined), [keepAwake]);
   const { rows, save } = useAnnotations(identity);
   const comments = useComments(identity);
+  const reactions = useReactions(identity);
   const [selectionReset, resetSelection] = useState(0);
   const [anchor, setAnchor] = useState<() => { x: number; top: number; bottom: number } | undefined>();
   const [change, setChange] = useState<{ row: Annotation; previous?: Annotation }>();
@@ -194,7 +195,7 @@ export function ReadingWorkspace({ title, identity, language, file, cfi, prefere
           commentCounts={counts} onThread={row => { setListOpen(false); setAnchor(undefined); openThread(row.id); }} />
         </Sheet>}
         {thread && <CommentThread key={thread.id} identity={identity} annotation={thread} rows={comments.rows}
-          save={comments.save} anchor={anchor}
+          save={comments.save} reactions={reactions} anchor={anchor}
           edit={thread.author_id === identity.user ? () => { openThread(undefined); edit(thread); } : undefined} close={() => openThread(undefined)} />}
       </ReaderCanvas>
     </>

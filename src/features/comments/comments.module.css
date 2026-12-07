@@ -59,3 +59,5 @@
 }
 .composer textarea { resize: none; }
 .editorActions { display: flex; }
+.reactionBar { display: grid; gap: var(--space-8); margin-block-start: var(--space-8); }
+.reactions, .picker { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8); }
