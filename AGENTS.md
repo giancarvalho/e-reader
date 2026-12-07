@@ -119,8 +119,12 @@ qualquer dependência pendente que bloqueie uma tarefa posterior.
   e embaixo e 5% nas laterais, definidas em `useReaderView.ts`). As barras de
   cima e de baixo aparecem **sobre** o texto quando os controles são abertos e
   não reservam espaço. Com os controles fechados, só resta uma linha discreta
-  na margem de baixo, sem receber toques: o capítulo ao centro e a porcentagem à
-  direita. Um botão invisível (focável, para teclado e leitor de tela) mostra
+  na margem de baixo: à esquerda, um botão com as páginas restantes do capítulo
+  ("7 páginas restantes", "Última página do capítulo"); tocar nele alterna para
+  "Página X de Y" (páginas de texto do capítulo atual, `chapterPages` em
+  `src/lib/reader/page-status.ts`) e a escolha fica neste aparelho (`localStorage`
+  `reader-page-status`); o capítulo ao centro e, à direita, sempre a porcentagem
+  do livro. Só o botão da esquerda recebe toques. Sem páginas (capítulo em rolagem), o botão não aparece. Um botão invisível (focável, para teclado e leitor de tela) mostra
   e esconde os controles; para quem toca, valem as zonas da página. As barras
   fecham sozinhas 3 s depois do último toque nelas (`useAutoDismiss`,
   `src/lib/use-auto-dismiss.ts`); não contam enquanto um painel (sumário,

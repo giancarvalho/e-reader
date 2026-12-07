@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { chapterPages, type ChapterPages } from "@/lib/reader/page-status";
 import type { ReaderPreferences, ReadingPosition } from "@/lib/reader/model";
 import type { Annotation } from "@/lib/sync/annotations";
 import type { TocEntry } from "@/vendor/foliate/epub";
@@ -48,7 +49,7 @@ export function useReaderView({
   const viewRef = useRef<View>(null);
   const clearReaderSelection = useRef<(removeRanges: boolean) => void>(null);
   const lastCfi = useRef(initialCfi);
-  const [location, setLocation] = useState({ fraction: 0, chapter: undefined as string | undefined, href: undefined as string | undefined });
+  const [location, setLocation] = useState({ fraction: 0, chapter: undefined as string | undefined, href: undefined as string | undefined, pages: undefined as ChapterPages | undefined });
   const [toc, setToc] = useState<TocEntry[]>([]);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -238,7 +239,7 @@ export function useReaderView({
         reportChapter(index);
         readingPositionChanged = Boolean(cfi && cfi !== lastCfi.current);
         if (cfi && Number.isFinite(fraction)) {
-          setLocation({ fraction, chapter: tocItem?.label, href: tocItem?.href });
+          setLocation({ fraction, chapter: tocItem?.label, href: tocItem?.href, pages: chapterPages(view!.renderer) });
           if (recording && cfi !== lastCfi.current) onPosition({ cfi, fraction });
           lastCfi.current = cfi;
         }

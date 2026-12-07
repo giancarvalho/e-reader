@@ -6,6 +6,7 @@ import { Notice } from "@/design-system/components/Notice";
 import { Sheet } from "@/design-system/components/Sheet";
 import { formatPercent } from "@/lib/format";
 import { messages } from "@/lib/messages/pt-br";
+import { formatPageStatus, otherPageStatusMode, readPageStatusMode, savePageStatusMode } from "@/lib/reader/page-status";
 import { isKeyboardFocus, useAutoDismiss } from "@/lib/use-auto-dismiss";
 import { isDarkColor, type ReaderPreferences, type ReadingPosition } from "@/lib/reader/model";
 import type { Annotation } from "@/lib/sync/annotations";
@@ -50,6 +51,7 @@ export function ReaderCanvas({
   // The bars leave by themselves, unless a panel covers them or a keyboard user is on one of their controls.
   const [barsTouched, setBarsTouched] = useState(0);
   const [keyboardOnBars, setKeyboardOnBars] = useState(false);
+  const [statusMode, setStatusMode] = useState(readPageStatusMode);
   const { reader } = messages;
   const { mount, viewRef, location, toc, ready, failed, setFailed } = useReaderView({
     file, initialCfi, preferences, annotations, commentCounts, annotationTarget, selectionReset,
@@ -101,6 +103,12 @@ export function ReaderCanvas({
       {ready && !failed && <>
         {controls && <ReaderTopBar title={title} onOpenAppearance={() => setPanel("appearance")} />}
         <ReaderBottomBar controls={controls} chapter={location.chapter} position={formatPercent(location.fraction)}
+          pageStatus={location.pages && formatPageStatus(statusMode, location.pages)}
+          onTogglePageStatus={() => {
+            const next = otherPageStatusMode(statusMode);
+            setStatusMode(next);
+            savePageStatusMode(next);
+          }}
           hasToc={toc.length > 0} annotationCount={annotationCount} onToggleControls={() => setControls(value => !value)}
           onPrevious={() => navigate(() => viewRef.current?.prev())} onNext={() => navigate(() => viewRef.current?.next())}
           onOpenToc={() => setPanel("toc")} onOpenAnnotations={onOpenAnnotations} />
