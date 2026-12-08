@@ -1,6 +1,7 @@
 import type { AnnotationSelection } from "@/features/annotations";
 import type { View } from "@/vendor/foliate/view";
 import { annotationAnchor, textRange } from "./annotation-overlay";
+import { clearOwnSelection, rangeText, selectedRange } from "./app-selection";
 import { pressInProgress } from "./word-press";
 
 export type ReaderSelection = AnnotationSelection & {
@@ -11,7 +12,8 @@ export type ReaderSelection = AnnotationSelection & {
 };
 
 function selectedQuote(doc: Document) {
-  return doc.getSelection()?.toString().trim().slice(0, 4000);
+  const range = selectedRange(doc);
+  return range && rangeText(range).trim().slice(0, 4000);
 }
 
 export function trackReaderSelection(
@@ -34,7 +36,10 @@ export function trackReaderSelection(
     if (shown) report();
     shown = false;
     if (removeRanges) {
-      for (const { doc } of readView()?.renderer?.getContents() ?? []) doc.getSelection()?.removeAllRanges();
+      for (const { doc } of readView()?.renderer?.getContents() ?? []) {
+        clearOwnSelection(doc);
+        doc.getSelection()?.removeAllRanges();
+      }
     }
   }
 
@@ -73,11 +78,11 @@ export function trackReaderSelection(
     if (!view?.renderer || !canInspect() || document.visibilityState !== "visible") return;
     for (const { doc, index } of view.renderer.getContents()) {
       if (pressInProgress(doc)) return;
-      const selected = doc.getSelection();
+      const selected = selectedRange(doc);
       const quote = selectedQuote(doc);
-      if (!quote || !selected?.rangeCount) continue;
+      if (!quote || !selected) continue;
       try {
-        const range = textRange(doc, selected.getRangeAt(0)).cloneRange();
+        const range = textRange(doc, selected).cloneRange();
         const cfi = view.getCFI(index, range);
         if (cfi.length <= 4096 && cfi !== previous) {
           pause();

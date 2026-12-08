@@ -102,7 +102,15 @@ qualquer dependência pendente que bloqueie uma tarefa posterior.
   ~100 ms depois de uma pressão longa que selecionou texto; esse cancelamento
   encerra o `hold` como o `touchend` (a seleção fica) e, nos 800 ms seguintes,
   `contextmenu` e `dragstart` recebem `preventDefault`. Um cancelamento antes
-  dos 500 ms só reinicia a pressão. `e2e/reader-selection.spec.ts` cobre o iOS no
+  dos 500 ms só reinicia a pressão. **O trecho selecionado pelo app nunca é uma seleção real do
+  navegador** (`src/features/reader/app-selection.ts`): no iPhone uma seleção real faz
+  o iOS desenhar alças, lupa e o menu Copiar/Pesquisar/Traduzir por cima do app, e o
+  grifo fica impossível. O `Range` fica guardado no app e é pintado com a CSS Custom
+  Highlight API (`::highlight(reader-selection)`); `getSelection()` fica vazio.
+  `selectedRange` lê o trecho do app ou, onde não há, a seleção real (arrasto do mouse
+  no desktop); `rangeText` junta parágrafos com quebra de linha como a seleção real.
+  Sem a API (iOS antes do 17.2) o app volta à seleção real. Os e2e leem o trecho por
+  `e2e/support/selection.ts`; `getSelection()` não serve mais para isso. `e2e/reader-selection.spec.ts` cobre o iOS no
   WebKit e o cancelamento do Android no Chromium.
 - Reações (`reactions`, `src/features/comments`): só nas respostas, abaixo de cada
   uma. Um chip por emoji com a contagem; o seu fica em terracota; tocar reage ou

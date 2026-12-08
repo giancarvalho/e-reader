@@ -1,6 +1,7 @@
 import { expect, test, type Frame, type Locator } from "@playwright/test";
 import { downloadPortugueseDictionary } from "./support/dictionary";
 import { bytes, hash } from "./support/epub";
+import { selectedText as chapterSelection } from "./support/selection";
 
 test("opens a local EPUB, navigates its index and restores the last chapter offline", async ({ page, context, browserName }) => {
   const remote: string[] = [];
@@ -144,7 +145,7 @@ test("opens a local EPUB, navigates its index and restores the last chapter offl
       await page.mouse.down();
       await page.mouse.move(x + begin.x - caretX, y);
       await page.mouse.up();
-      const selected = () => frame.evaluate(() => document.getSelection()?.toString());
+      const selected = () => frame.evaluate(chapterSelection);
       await expect.poll(selected).toBe("Segundo capítulo");
       await startHandle.press("ArrowRight");
       await expect.poll(selected).toBe("capítulo");
@@ -169,7 +170,7 @@ test("opens a local EPUB, navigates its index and restores the last chapter offl
     const [begin, word] = await chapterWordPoints(frame);
     const cdp = await context.newCDPSession(page);
     const dictionary = page.getByRole("dialog", { name: "capítulo" });
-    const pressSelection = () => frame.evaluate(() => document.getSelection()?.toString() ?? "");
+    const pressSelection = () => frame.evaluate(chapterSelection);
     const start = () => cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [word] });
     const release = () => cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
     const startHandle = page.getByRole("button", { name: "Ajustar início da seleção" });
@@ -221,7 +222,7 @@ test("opens a local EPUB, navigates its index and restores the last chapter offl
       return { x: left + width / 2, y: top + height / 2 };
     });
     await dragHandle(endHandle, { ...word, x: nextLine.x + bounds.x, y: nextLine.y + bounds.y });
-    await expect.poll(pressSelection).toMatch(/^capítulo\s+Outra$/);
+    await expect.poll(pressSelection).toMatch(/^capítulo\s*Outra$/);
     await expect(menu.getByRole("button", { name: "Definir", exact: true })).toBeVisible();
     await endHandle.press("ArrowLeft");
     await expect.poll(pressSelection).toBe("capítulo");

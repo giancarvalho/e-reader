@@ -29,6 +29,7 @@ export function readerStyles(preferences: ReaderPreferences) {
         -webkit-user-select: none !important; user-select: none !important;
       }
     }
+    ::highlight(reader-selection) { background-color: color-mix(in srgb, currentColor 25%, transparent); }
     html, body { ${chosen.colors} color-scheme: ${chosen.dark ? "dark" : "light"}; }
     body { font: ${preferences.size}px/1.55 ${preferences.font === "serif" ? "serif" : "sans-serif"} !important; }
     p, li, blockquote { color: inherit !important; font-family: inherit !important; font-size: 1em !important; }
