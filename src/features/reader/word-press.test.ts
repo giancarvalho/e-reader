@@ -37,6 +37,11 @@ describe("native touch selection", () => {
     const css = readerStyles({ theme: "day", size: 18, font: "serif", ink: "#000000", background: "#ffffff" } as never);
     expect(css).toMatch(/pointer: coarse[\s\S]*html:not\(\[data-reader-selectable\]\)[\s\S]*user-select: none/);
   });
+
+  it("paints the app's selection with a highlight instead of a real one", () => {
+    const css = readerStyles({ theme: "day", size: 18, font: "serif", ink: "#000000", background: "#ffffff" } as never);
+    expect(css).toContain("::highlight(reader-selection)");
+  });
 });
 
 describe("long press on a touch screen", () => {

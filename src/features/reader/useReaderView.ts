@@ -12,6 +12,7 @@ import styles from "./reader.module.css";
 import { enterFullscreenOnFirstTap } from "@/lib/fullscreen";
 import { logGesture, type GestureData } from "@/lib/gesture-log";
 import { chapterLayout, createPageTap } from "./page-tap";
+import { selectedRange } from "./app-selection";
 import { bindWordPress, selectingText } from "./word-press";
 import { trackReaderSelection, type ReaderSelection } from "./reader-selection";
 
@@ -141,7 +142,7 @@ export function useReaderView({
       }
       if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey
         || (event.target as Element | null)?.closest?.("button, a, input, textarea, select, dialog, [role=dialog], [contenteditable]")
-        || (view?.renderer?.getContents().some(({ doc }) => Boolean(doc.getSelection()?.toString())))) return;
+        || (view?.renderer?.getContents().some(({ doc }) => Boolean(selectedRange(doc))))) return;
       if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
         event.preventDefault();
         turn(event.key === "ArrowLeft" ? "prev" : "next");

@@ -1,6 +1,7 @@
 import { expect, test, type CDPSession, type Frame, type Page } from "@playwright/test";
 import { longBook } from "./support/epub";
 import { seedLibrary } from "./support/library";
+import { selectedText as chapterSelection } from "./support/selection";
 
 // Selecting text owns the input: while a selection is open the page does not turn by gesture, and every way out of
 // the selection (a tap, the close button, Escape, a page button) brings page turns back. Real touches go through the
@@ -20,7 +21,7 @@ async function openChapter(page: Page) {
 }
 
 const pageNumber = (page: Page) => page.locator("foliate-view").evaluate(view => (view as unknown as { renderer: { page: number } }).renderer.page);
-const selectedText = (frame: Frame) => frame.evaluate(() => document.getSelection()?.toString() ?? "");
+const selectedText = (frame: Frame) => frame.evaluate(chapterSelection);
 const selectionMenu = (page: Page) => page.getByRole("dialog", { name: "Ações do trecho selecionado" }).or(page.getByLabel("Ações do trecho selecionado"));
 
 /** A word on the visible page, in page coordinates (the chapter is laid out in columns, so most words are off screen). */
@@ -105,7 +106,7 @@ class Finger {
   /** A press that selects the word under it, then lets go. */
   async hold(point: { x: number; y: number }) {
     await this.down(point.x, point.y);
-    await expect.poll(() => this.page.frames().find(item => item.url().startsWith("blob:"))!.evaluate(() => document.getSelection()?.toString() ?? "")).not.toBe("");
+    await expect.poll(() => this.page.frames().find(item => item.url().startsWith("blob:"))!.evaluate(chapterSelection)).not.toBe("");
     await this.up(point.x, point.y);
     await expect(selectionMenu(this.page)).toBeVisible();
   }

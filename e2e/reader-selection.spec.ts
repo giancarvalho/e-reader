@@ -1,6 +1,7 @@
 import { expect, test, type Frame, type Page } from "@playwright/test";
 import { longBook } from "./support/epub";
 import { seedLibrary } from "./support/library";
+import { nativeSelectedText, selectedText as chapterSelection } from "./support/selection";
 
 // iPhone reports a touch hold as pointer + touch events and, about 40 ms after it ends, a click.
 // Playwright cannot hold a finger down, so the touch half is dispatched here, in the order iOS uses.
@@ -51,7 +52,7 @@ async function hold(page: Page, frame: Frame, point: { x: number; y: number }, m
   await frame.evaluate(({ x, y }) => (window as never as { fingerUp: (x: number, y: number) => void }).fingerUp(x, y), point);
 }
 
-const selected = (frame: Frame) => frame.evaluate(() => document.getSelection()?.toString() ?? "");
+const selected = (frame: Frame) => frame.evaluate(chapterSelection);
 const menu = (page: Page) => page.getByRole("dialog", { name: "Ações do trecho selecionado" }).or(page.getByLabel("Ações do trecho selecionado"));
 
 test("a hold between two words selects the nearest word", async ({ page, browserName }) => {
@@ -60,6 +61,17 @@ test("a hold between two words selects the nearest word", async ({ page, browser
   await hold(page, frame, await pointOnLine(frame, 5, "gap"), 700);
   await expect.poll(() => selected(frame)).toMatch(/^\p{L}+$/u);
   await expect(menu(page)).toBeVisible();
+});
+
+// Regression: a real selection makes iOS draw its own handles, magnifier and Copy/Search menu over the app's.
+test("the app selects without a real browser selection, so iOS draws no handles or menu", async ({ page, browserName }) => {
+  test.skip(browserName !== "webkit", "tested in WebKit, the iPhone engine");
+  const frame = await openChapter(page);
+  await hold(page, frame, await pointOnLine(frame, 5, "word"), 700);
+  await expect.poll(() => selected(frame)).toMatch(/^\p{L}+$/u);
+  await expect(menu(page)).toBeVisible();
+  expect(await frame.evaluate(nativeSelectedText)).toBe("");
+  expect(await frame.evaluate(() => document.getSelection()?.rangeCount ?? 0)).toBe(0);
 });
 
 test("the click iOS sends after a hold does not clear the new selection", async ({ page, browserName }) => {

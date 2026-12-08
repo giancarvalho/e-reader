@@ -1,5 +1,6 @@
 import { describeViewport, logGesture, type GestureData } from "@/lib/gesture-log";
 import { tapZone } from "./page-gestures";
+import { selectedRange } from "./app-selection";
 import { appOwnsSelection, recentPress, type PressRecord } from "./word-press";
 
 type PageTapOptions = {
@@ -33,7 +34,7 @@ export function createPageTap(options: PageTapOptions) {
     const area = options.content?.getBoundingClientRect();
     const bounds = doc.defaultView?.frameElement?.getBoundingClientRect();
     const blocker = options.dismissAnnotation() ? "annotation-dismissed"
-      : doc.getSelection()?.toString() ? "text-selected"
+      : selectedRange(doc)?.toString() ? "text-selected"
         : !area?.width || !bounds ? "no-bounds"
           : options.selectionShown() ? "selection-open" : undefined;
     if (blocker || !area || !bounds) {

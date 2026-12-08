@@ -1,4 +1,5 @@
 import { logGesture } from "@/lib/gesture-log";
+import { clearOwnSelection, ownSelection, selectedRange, setOwnSelection } from "./app-selection";
 import { classifyPress, holdMs, movementTolerance, type PressOutcome } from "./page-gestures";
 
 /** How long a selection must stay empty before the chapter blocks native selection again. */
@@ -12,7 +13,7 @@ export function pressInProgress(doc: Document) {
 
 /** Whether the app itself owns the selection (a hold or a handle made it), as opposed to a mouse drag on desktop. */
 export function appOwnsSelection(doc: Document) {
-  return doc.documentElement.hasAttribute("data-reader-selectable");
+  return Boolean(ownSelection(doc)) || doc.documentElement.hasAttribute("data-reader-selectable");
 }
 
 /**
@@ -22,7 +23,8 @@ export function appOwnsSelection(doc: Document) {
  */
 export function selectingText(doc: Document) {
   return doc.documentElement.matches('[data-reader-word-press="selecting"], [data-reader-range-adjusting]')
-    || (appOwnsSelection(doc) && !(doc.getSelection()?.isCollapsed ?? true));
+    || Boolean(ownSelection(doc))
+    || (doc.documentElement.hasAttribute("data-reader-selectable") && !(doc.getSelection()?.isCollapsed ?? true));
 }
 
 export function wordAtPoint(doc: Document, x: number, y: number, snap = false) {
@@ -76,6 +78,11 @@ export function wordNearPoint(doc: Document, x: number, y: number) {
  * Otherwise the browser's own long press selects a word well before the hold.
  */
 export function applyTextSelection(doc: Document, range: Range) {
+  if (setOwnSelection(doc, range)) {
+    // No real selection at all: the system must not draw its handles, magnifier or menu over the app's.
+    doc.getSelection()?.removeAllRanges();
+    return;
+  }
   doc.documentElement.dataset.readerSelectable = "";
   // WebKit validates a new range against the style in force. Without this, it still sees `user-select: none`.
   void doc.defaultView?.getComputedStyle(doc.documentElement).userSelect;
@@ -88,10 +95,10 @@ export function applyTextSelection(doc: Document, range: Range) {
 const selectionSampleMs = [0, 300, 1_200];
 
 function logSelection(doc: Document, when: string) {
-  const selection = doc.getSelection();
+  const selected = selectedRange(doc);
   logGesture("selection-state", {
-    when, collapsed: selection?.isCollapsed ?? true, length: selection?.toString().length ?? 0,
-    selectable: doc.documentElement.hasAttribute("data-reader-selectable"),
+    when, collapsed: !selected, length: selected?.toString().length ?? 0,
+    selectable: doc.documentElement.hasAttribute("data-reader-selectable"), own: Boolean(ownSelection(doc)),
   });
 }
 
@@ -150,7 +157,10 @@ export function bindWordPress(
       logGesture("touchstart-ignored", {
         touches: event.touches.length, interactive: Boolean((event.target as Element | null)?.closest?.(interactive)),
       });
-      if (press?.selecting) doc.getSelection()?.removeAllRanges();
+      if (press?.selecting) {
+        clearOwnSelection(doc);
+        doc.getSelection()?.removeAllRanges();
+      }
       reset();
       return;
     }
