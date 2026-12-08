@@ -213,3 +213,10 @@ qualquer dependência pendente que bloqueie uma tarefa posterior.
   responde com `{ path }` após uma tentativa autenticada de ingresso. Os
   callbacks OAuth também usam a RPC `join_group` e o cookie de convite
   pendente. Links antigos por `/convite?codigo=CODIGO` continuam válidos.
+- Atualização do app (`src/features/diagnostics/UpdateNotice.tsx`): o service worker
+  novo espera (`skipWaiting` desligado). O app o aplica sozinho em momento seguro:
+  ao abrir e ao voltar para o app, e só se `isSafeToUpdate` (`src/lib/update-safety.ts`)
+  for verdadeiro (sem painel `dialog` aberto, sem campo de texto focado, sem seleção).
+  Posição e preferências já ficam gravadas, então recarregar na leitura não perde nada.
+  O botão **Atualizar agora** continua como plano B nas telas fora do leitor. Enquanto o
+  livro abre, o leitor mostra "Abrindo o livro…" e, após 8 s, um botão para tentar de novo.

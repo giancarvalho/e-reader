@@ -85,7 +85,7 @@ export const messages = {
   },
   reader: {
     title: "Leitor",
-    loading: "Abrindo o livro…",
+    loading: "Abrindo o livro…", slow: "Está demorando mais que o normal para abrir o livro.", reload: "Tentar de novo",
     missing: "Baixe este livro na estante para começar a ler.",
     failed: "Não foi possível abrir este EPUB.",
     previous: "Página anterior",
