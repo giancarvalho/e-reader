@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Button } from "@/design-system/components/Button";
 import { Heading } from "@/design-system/components/Heading";
 import { Notice } from "@/design-system/components/Notice";
 import { Page } from "@/design-system/components/Page";
@@ -31,6 +32,7 @@ export function ReaderPage() {
   const [failed, setFailed] = useState(false);
   const syncing = useRef(false);
   const timer = useRef<number | undefined>(undefined);
+  const [slow, setSlow] = useState(false);
   const identity = reading?.identity;
   const { reader } = messages;
 
@@ -53,6 +55,13 @@ export function ReaderPage() {
     void load().then(result => { if (active) setReading(result); }).catch(() => { if (active) setReading(null); });
     return () => { active = false; };
   }, []);
+
+  // A page that stays on "opening" is a dead end, so after a while it offers a way out.
+  useEffect(() => {
+    if (reading !== undefined) return;
+    const timeout = window.setTimeout(() => setSlow(true), 8_000);
+    return () => window.clearTimeout(timeout);
+  }, [reading]);
 
   const sync = useCallback(async () => {
     if (!identity || !isOnline() || syncing.current) return;
@@ -134,6 +143,9 @@ export function ReaderPage() {
         <Link href="/estante">{reader.shelf}</Link>
         <Heading>{reader.title}</Heading>
       </Page>}
+      {reading === undefined && <Text>{reader.loading}</Text>}
+      {reading === undefined && slow && <Notice live="status">{reader.slow}</Notice>}
+      {reading === undefined && slow && <Button onClick={() => window.location.reload()}>{reader.reload}</Button>}
       {reading === null && <Text>{reader.missing}</Text>}
       {reading && <ReadingWorkspace title={reading.book.title}
         identity={reading.identity} language={reading.book.language} file={reading.file} cfi={reading.cfi} preferences={reading.preferences}
