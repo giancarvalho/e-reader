@@ -5,3 +5,11 @@
 }
 
 .more { justify-self: start; }
+
+/* The pills are small; the vertical padding keeps their 44 px touch area clear of the neighbours. */
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  padding-block: var(--space-8);
+}

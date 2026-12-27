@@ -69,6 +69,13 @@ qualquer dependência pendente que bloqueie uma tarefa posterior.
   entrada, ou com texto que não pode ser verbete (vírgulas, mais de 100
   caracteres), o painel diz "Nenhuma definição encontrada." sem consultar a rede.
   Não há busca palavra a palavra nem tradução.
+  Em livros em português, o painel tem as abas **Definição** (o dicionário do app,
+  sempre a primeira a abrir) e **Michaelis**, que mostra o site deles num iframe
+  (`WebFrame` com `tint`, recolorido por `--frame-filter`/`--frame-blend` de cada
+  tema). Nada é enviado ao Michaelis antes de tocar na aba. Ela envia a forma base
+  que o dicionário resolveu ("casas" → "casa"), não aparece em livros em inglês nem
+  para texto que não pode ser verbete, e sem internet avisa em vez de carregar. O
+  app não enxerga o conteúdo do iframe; há sempre o link **Abrir no site**.
   Editar grifo: um lápis (só nos seus grifos), no painel do grifo e na lista de
   grifos, abre o editor direto, sem menu; é nele que fica **Apagar grifo**.
 - Gestos de página (`src/features/reader/page-gestures.ts`): toque de até 250 ms

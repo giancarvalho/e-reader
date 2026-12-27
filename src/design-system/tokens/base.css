@@ -22,6 +22,8 @@
   --night-muted: #a89b8c;
   --night-accent: #e08a64;
   --night-amber: #e3a94a;
+  --frame-filter: none;
+  --frame-blend: multiply;
   color-scheme: light;
 }
 
@@ -33,6 +35,8 @@
   --color-accent: var(--night-accent);
   --color-accent-text: var(--night-accent);
   --color-amber: var(--night-amber);
+  --frame-filter: invert(1) hue-rotate(180deg);
+  --frame-blend: screen;
   color-scheme: dark;
 }
 
@@ -45,6 +49,8 @@
   --color-accent: #9a4222;
   --color-accent-text: #9a4222;
   --color-amber: #b0710f;
+  --frame-filter: none;
+  --frame-blend: multiply;
   color-scheme: light;
 }
 
@@ -53,6 +59,8 @@
   --color-accent: var(--night-accent);
   --color-accent-text: var(--night-accent);
   --color-amber: var(--night-amber);
+  --frame-filter: invert(1) hue-rotate(180deg);
+  --frame-blend: screen;
   color-scheme: dark;
 }
 
@@ -70,6 +78,8 @@
   --color-accent: var(--day-accent);
   --color-accent-text: var(--day-accent-text);
   --color-amber: var(--day-amber);
+  --frame-filter: none;
+  --frame-blend: multiply;
   color-scheme: light;
 }
 
@@ -82,6 +92,8 @@
     --color-accent: var(--night-accent);
     --color-accent-text: var(--night-accent);
     --color-amber: var(--night-amber);
+  --frame-filter: invert(1) hue-rotate(180deg);
+  --frame-blend: screen;
     color-scheme: dark;
   }
 }

@@ -2,15 +2,17 @@
 
 import { useEffect, useState } from "react";
 import { Button } from "@/design-system/components/Button";
+import { Chip } from "@/design-system/components/Chip";
 import { Heading } from "@/design-system/components/Heading";
 import { Link } from "@/design-system/components/Link";
 import { List, ListItem } from "@/design-system/components/List";
 import { Notice } from "@/design-system/components/Notice";
 import { Sheet } from "@/design-system/components/Sheet";
 import { Text } from "@/design-system/components/Text";
-import { lookupDictionary, type DictionaryLanguage } from "@/lib/dictionary/lookup";
+import { lookupDictionary, searchable, type DictionaryLanguage } from "@/lib/dictionary/lookup";
 import { isOnline } from "@/lib/online";
 import { messages } from "@/lib/messages/pt-br";
+import { baseForm, Michaelis } from "./Michaelis";
 import styles from "./dictionary.module.css";
 
 type Result = Awaited<ReturnType<typeof lookupDictionary>>;
@@ -23,6 +25,9 @@ export function DictionaryPanel({ word, language, close }: Props) {
   const [attempt, setAttempt] = useState(0);
   const [state, setState] = useState<Result | "offline" | "error">();
   const { dictionary } = messages;
+  const [tab, setTab] = useState<"definition" | "michaelis">("definition");
+  // Michaelis is a Portuguese dictionary, and only takes what could be a headword.
+  const michaelis = language === "pt" && searchable(word);
 
   useEffect(() => {
     let active = true;
@@ -45,6 +50,12 @@ export function DictionaryPanel({ word, language, close }: Props) {
     <Sheet variant="compact" title={word.length > titleMax ? `${word.slice(0, titleMax - 1)}…` : word} closeLabel={dictionary.close} onClose={close}>
       <div className={styles.lookup}>
         <Text variant="label" tone="muted">{dictionary.languages[language]}</Text>
+        {michaelis && <div className={styles.tabs} role="group" aria-label={dictionary.sources}>
+          {(["definition", "michaelis"] as const).map(name => (
+            <Chip key={name} label={dictionary[name]} pressed={tab === name} onClick={() => setTab(name)}>{dictionary[name]}</Chip>
+          ))}
+        </div>}
+        {tab === "michaelis" ? <Michaelis term={baseForm(word, results)} /> : <>
         {isError && <div>
           <Notice>{dictionary[state]}</Notice>
           <Link href="/dicionarios">{dictionary.offlineTitle}</Link>
@@ -53,6 +64,9 @@ export function DictionaryPanel({ word, language, close }: Props) {
           </Button>
         </div>}
         {Array.isArray(state) && state.length === 0 && <Text>{dictionary.empty}</Text>}
+        {michaelis && (isError || (Array.isArray(state) && state.length === 0)) && <div className={styles.more}>
+          <Button variant="quiet" onClick={() => setTab("michaelis")}>{dictionary.michaelisSearch}</Button>
+        </div>}
         {displayed.map(entry => (
           <section className={styles.panel} key={entry.word}>
             {entry.word !== word && <Heading as="h3">{entry.word}</Heading>}
@@ -74,6 +88,7 @@ export function DictionaryPanel({ word, language, close }: Props) {
         {canExpand && !expanded && <div className={styles.more}>
           <Button variant="quiet" onClick={() => setExpanded(true)}>{dictionary.more}</Button>
         </div>}
+        </>}
       </div>
     </Sheet>
   );
