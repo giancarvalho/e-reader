@@ -115,3 +115,13 @@ it("keeps the editor open with an error when the edit cannot be stored", async (
   expect(screen.getByRole("textbox", { name: "Editar resposta" })).toBeTruthy();
   expect(screen.getByRole("alert")).toBeTruthy();
 });
+
+it("reacts to the highlight itself, with or without a note", async () => {
+  const save = vi.fn(async () => true);
+  render(<CommentThread identity={identity} annotation={annotation} rows={[]} save={async () => true}
+    reactions={{ rows: [], save }} close={() => undefined} />);
+  await userEvent.click(screen.getByRole("button", { name: "Reagir" }));
+  await userEvent.click(screen.getByRole("button", { name: "Coração" }));
+  await vi.waitFor(() => expect(save).toHaveBeenCalledWith(expect.objectContaining({ annotation_id: "a", emoji: "❤️" })));
+  expect(save).not.toHaveBeenCalledWith(expect.objectContaining({ comment_id: expect.anything() }));
+});

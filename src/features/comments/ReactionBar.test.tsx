@@ -19,7 +19,7 @@ const row = (author: string, emoji: string, extra: Partial<Reaction> = {}): Reac
 });
 
 function bar(rows: Reaction[] = [], save = vi.fn<(row: Reaction) => Promise<boolean>>(async () => true)) {
-  const view = render(<ReactionBar identity={identity} commentId="c" rows={rows} save={save} />);
+  const view = render(<ReactionBar identity={identity} target={{ comment_id: "c" }} rows={rows} save={save} />);
   return { save, ...view };
 }
 

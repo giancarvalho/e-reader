@@ -130,14 +130,15 @@ qualquer dependência pendente que bloqueie uma tarefa posterior.
   Sem a API (iOS antes do 17.2) o app volta à seleção real. Os e2e leem o trecho por
   `e2e/support/selection.ts`; `getSelection()` não serve mais para isso. `e2e/reader-selection.spec.ts` cobre o iOS no
   WebKit e o cancelamento do Android no Chromium.
-- Reações (`reactions`, `src/features/comments`): só nas respostas, abaixo de cada
-  uma. Um chip por emoji com a contagem; o seu fica em terracota; tocar reage ou
+- Reações (`reactions`, `src/features/comments`): no próprio grifo (no topo do
+  painel dele, depois da nota, se houver) e abaixo de cada resposta. Cada linha
+  aponta para um dos dois (`annotation_id` ou `comment_id`, nunca ambos). Um chip por emoji com a contagem; o seu fica em terracota; tocar reage ou
   tira a reação; segurar 500 ms mostra quem reagiu (sem hover); o "+" abre a faixa
   de escolha. A lista oferecida é `reactionEmojis` em `reactions.ts`, **o único
   lugar a editar para oferecer mais emojis**: o banco só confere que o valor é um
   texto curto e sem espaços, então ampliar a lista não exige migration, e reações
   já gravadas com um emoji que saiu da lista continuam aparecendo. Cada reação é
-  uma linha por (resposta, pessoa, emoji) com `id` derivado desses três
+  uma linha por (grifo ou resposta, pessoa, emoji) com `id` derivado desses três
   (`reactionId` no app, `private.reaction_id` no banco; um teste de integração
   confere que os dois concordam); remover marca `deleted_at` e reagir de novo
   restaura a mesma linha. Reagir grava no aparelho e sincroniza depois, como os

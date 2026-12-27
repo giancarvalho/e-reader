@@ -7,13 +7,14 @@ import { Notice } from "@/design-system/components/Notice";
 import { Text } from "@/design-system/components/Text";
 import type { ReaderIdentity } from "@/lib/books/local";
 import { messages } from "@/lib/messages/pt-br";
-import { groupReactions, reactionEmojis, reactionId, type ReactionGroup } from "./reactions";
-import type { Reaction } from "./types";
+import { groupReactions, reactionEmojis, reactionId, targetId, type ReactionGroup } from "./reactions";
+import type { Reaction, ReactionTarget } from "./types";
 import styles from "./comments.module.css";
 
 type Props = {
   identity: ReaderIdentity;
-  commentId: string;
+  /** The reply or the highlight being reacted to. */
+  target: ReactionTarget;
   rows: Reaction[];
   save: (row: Reaction) => Promise<boolean>;
 };
@@ -28,14 +29,14 @@ function describe(group: ReactionGroup) {
   return `${name}, ${count}${group.mine ? `, ${text.mine}` : ""}: ${group.names.join(", ")}`;
 }
 
-/** The reactions to one reply: a chip per emoji in use, and a "+" that opens the choice of emojis. */
-export function ReactionBar({ identity, commentId, rows, save }: Props) {
+/** The reactions to one reply or highlight: a chip per emoji in use, and a "+" that opens the choice of emojis. */
+export function ReactionBar({ identity, target, rows, save }: Props) {
   const [picking, setPicking] = useState(false);
   const [who, setWho] = useState<string>();
   const [failed, setFailed] = useState(false);
   const busy = useRef(new Set<string>());
   const hold = useRef<{ timer?: number; fired: boolean }>({ fired: false });
-  const groups = groupReactions(rows, commentId, identity.user, { you, member });
+  const groups = groupReactions(rows, targetId(target), identity.user, { you, member });
   const listed = groups.find(group => group.emoji === who);
 
   async function toggle(emoji: string) {
@@ -43,12 +44,12 @@ export function ReactionBar({ identity, commentId, rows, save }: Props) {
     busy.current.add(emoji);
     setFailed(false);
     try {
-      const id = await reactionId(commentId, identity.user, emoji);
+      const id = await reactionId(targetId(target), identity.user, emoji);
       const existing = rows.find(row => row.id === id && !row.deleted_at);
       const stored = await save(existing
         ? { ...existing, deleted_at: new Date().toISOString() }
         : {
-          id, comment_id: commentId, group_id: identity.group, book_id: identity.hash,
+          id, ...target, group_id: identity.group, book_id: identity.hash,
           author_id: identity.user, emoji, created_at: new Date().toISOString(), deleted_at: null,
         });
       if (!stored) setFailed(true);

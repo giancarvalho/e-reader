@@ -1,7 +1,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(14);
+select plan(19);
 
 insert into auth.users(id) values ('50000000-0000-0000-0000-000000000001'),
   ('50000000-0000-0000-0000-000000000002'), ('50000000-0000-0000-0000-000000000003');
@@ -73,5 +73,27 @@ select throws_ok($$ insert into public.reactions(id,comment_id,group_id,book_id,
   values (public.reaction_id_for('50000000-0000-0000-0000-000000000021','50000000-0000-0000-0000-000000000002','😮'),
   '50000000-0000-0000-0000-000000000021','50000000-0000-0000-0000-000000000010',repeat('a',64),auth.uid(),'😮') $$,
   '42501', null, 'nobody reacts to a deleted reply');
+-- Reactions to the highlight itself.
+select lives_ok($$ insert into public.reactions(id,annotation_id,group_id,book_id,author_id,emoji)
+  values (public.reaction_id_for('50000000-0000-0000-0000-000000000020','50000000-0000-0000-0000-000000000002','❤️'),
+  '50000000-0000-0000-0000-000000000020','50000000-0000-0000-0000-000000000010',repeat('a',64),auth.uid(),'❤️') $$, 'a member can react to another member’s highlight');
+select throws_ok($$ insert into public.reactions(id,annotation_id,comment_id,group_id,book_id,author_id,emoji)
+  values (public.reaction_id_for('50000000-0000-0000-0000-000000000020','50000000-0000-0000-0000-000000000002','👍'),
+  '50000000-0000-0000-0000-000000000020','50000000-0000-0000-0000-000000000021','50000000-0000-0000-0000-000000000010',repeat('a',64),auth.uid(),'👍') $$,
+  '23514', null, 'a reaction is about a reply or a highlight, never both');
+set local request.jwt.claim.sub = '50000000-0000-0000-0000-000000000001';
+select is((select count(*) from public.list_reaction_changes('50000000-0000-0000-0000-000000000010',repeat('a',64)) where annotation_id = '50000000-0000-0000-0000-000000000020'),
+  1::bigint, 'another member reads the highlight reaction');
+set local request.jwt.claim.sub = '50000000-0000-0000-0000-000000000003';
+select throws_ok($$ insert into public.reactions(id,annotation_id,group_id,book_id,author_id,emoji)
+  values (public.reaction_id_for('50000000-0000-0000-0000-000000000020','50000000-0000-0000-0000-000000000003','👍'),
+  '50000000-0000-0000-0000-000000000020','50000000-0000-0000-0000-000000000010',repeat('a',64),auth.uid(),'👍') $$, '42501', null, 'an outsider cannot react to a highlight');
+reset role;
+update public.annotations set deleted_at = now() where id = '50000000-0000-0000-0000-000000000020';
+set local role authenticated;
+set local request.jwt.claim.sub = '50000000-0000-0000-0000-000000000002';
+select throws_ok($$ insert into public.reactions(id,annotation_id,group_id,book_id,author_id,emoji)
+  values (public.reaction_id_for('50000000-0000-0000-0000-000000000020','50000000-0000-0000-0000-000000000002','😮'),
+  '50000000-0000-0000-0000-000000000020','50000000-0000-0000-0000-000000000010',repeat('a',64),auth.uid(),'😮') $$, '42501', null, 'nobody reacts to a deleted highlight');
 select * from finish();
 rollback;
