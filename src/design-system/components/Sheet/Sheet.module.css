@@ -45,7 +45,7 @@
 
 /* With a footer the sheet has a fixed height, the content scrolls inside it and the footer spans the edges. */
 .dialog[data-footer] {
-  block-size: max(70dvh, 26rem);
+  block-size: max(70dvh, 30rem);
   padding-block-end: 0;
   overflow: hidden;
 }

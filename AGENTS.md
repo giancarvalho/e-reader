@@ -82,6 +82,11 @@ qualquer dependência pendente que bloqueie uma tarefa posterior.
   precache do app e por isso funciona sem internet. Mostra a forma base, um grupo por
   sentido (3 primeiro, depois **Ver mais sentidos**); tocar numa palavra a consulta na
   aba Definição. O arquivo é gerado à mão por `scripts/wordnet/build.mjs` e versionado.
+  A aba **Imagens** (todos os livros) mostra a busca do Bing num iframe, com busca
+  segura no modo estrito e sem `tint` (fotos não são recoloridas), e o link **Abrir no
+  Google** (o Google não permite iframe). **Ver imagens**, no menu da seleção, abre o
+  painel direto nela; sem internet o item fica desativado. O texto selecionado só vai
+  ao Bing quando a pessoa pede as imagens.
   Editar grifo: um lápis (só nos seus grifos), no painel do grifo e na lista de
   grifos, abre o editor direto, sem menu; é nele que fica **Apagar grifo**.
 - Gestos de página (`src/features/reader/page-gestures.ts`): toque de até 250 ms

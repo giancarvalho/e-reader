@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AnnotationColors, AnnotationList, AnnotationPanel, useAnnotations } from "@/features/annotations";
-import { DictionaryPanel } from "@/features/dictionary";
+import { DictionaryPanel, type DictionaryTab } from "@/features/dictionary";
 import { CommentThread, useComments, useReactions } from "@/features/comments";
 import { Button } from "@/design-system/components/Button";
 import { Notice } from "@/design-system/components/Notice";
@@ -16,6 +16,7 @@ import type { ReaderPreferences, ReadingPosition } from "@/lib/reader/model";
 import type { Annotation, AnnotationColor } from "@/lib/sync/annotations";
 import { logGesture } from "@/lib/gesture-log";
 import { messages } from "@/lib/messages/pt-br";
+import { useOnline } from "@/lib/online";
 import { isKeyboardFocus, useAutoDismiss } from "@/lib/use-auto-dismiss";
 import { keepScreenAwake, useKeepAwakePreference } from "@/lib/wake-lock";
 import { ReaderCanvas } from "./ReaderCanvas";
@@ -52,7 +53,8 @@ export function ReadingWorkspace({ title, identity, language, file, cfi, prefere
   const [quickBusy, setQuickBusy] = useState(false);
   const [colorFailed, setColorFailed] = useState(false);
   const [listOpen, setListOpen] = useState(false);
-  const [lookup, setLookup] = useState<{ word: string; language: DictionaryLanguage }>();
+  const [lookup, setLookup] = useState<{ word: string; language: DictionaryLanguage; tab?: DictionaryTab }>();
+  const online = useOnline();
   const [threadId, openThread] = useState<string>();
   const thread = rows.find(row => row.id === threadId);
   const counts = useMemo(() => {
@@ -95,9 +97,9 @@ export function ReadingWorkspace({ title, identity, language, file, cfi, prefere
     setSelection(value);
   }
 
-  function define() {
+  function define(tab?: DictionaryTab) {
     if (!selection || !word) return;
-    setLookup({ word, language: detectDictionaryLanguage(language, selection.sample) });
+    setLookup({ word, language: detectDictionaryLanguage(language, selection.sample), tab });
     setSelection(undefined);
   }
 
@@ -171,7 +173,10 @@ export function ReadingWorkspace({ title, identity, language, file, cfi, prefere
               <IconButton icon="close" label={annotations.cancel} onClick={cancel} />
             </div>
             <Button variant="quiet" disabled={quickBusy} onClick={addNote}>{annotations.addNote}</Button>
-            {word && <Button variant="quiet" disabled={quickBusy} onClick={define}>{annotations.define}</Button>}
+            {word && <Button variant="quiet" disabled={quickBusy} onClick={() => define()}>{annotations.define}</Button>}
+            {word && <Button variant="quiet" disabled={quickBusy || !online} onClick={() => define("images")}>
+              {online ? annotations.viewImages : annotations.viewImagesOffline}
+            </Button>}
             {activeChange && <Button variant="quiet" disabled={quickBusy} onClick={() => void undo()}>{annotations.undo}</Button>}
             {colorFailed && <Notice live="alert">{annotations.saveFailed}</Notice>}
           </div>
@@ -187,7 +192,7 @@ export function ReadingWorkspace({ title, identity, language, file, cfi, prefere
           <Button variant="quiet" disabled={quickBusy} onClick={() => void undo()}>{annotations.undo}</Button>
           <IconButton icon="close" label={messages.reader.closePanel} onClick={() => setChange(undefined)} />
         </ActionBar>}
-        {lookup && <DictionaryPanel key={lookup.word} word={lookup.word} language={lookup.language}
+        {lookup && <DictionaryPanel key={lookup.word} word={lookup.word} language={lookup.language} initialTab={lookup.tab}
           close={cancel} />}
         {listOpen && <Sheet variant="compact" title={annotations.list} closeLabel={messages.reader.closePanel} onClose={() => setListOpen(false)}>
           <AnnotationList rows={rows} userId={identity.user} chapters={chapters} currentChapter={currentChapter}
