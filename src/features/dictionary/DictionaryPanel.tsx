@@ -13,6 +13,7 @@ import { lookupDictionary, searchable, type DictionaryLanguage } from "@/lib/dic
 import { isOnline } from "@/lib/online";
 import { messages } from "@/lib/messages/pt-br";
 import { baseForm, Michaelis } from "./Michaelis";
+import { Synonyms } from "./Synonyms";
 import styles from "./dictionary.module.css";
 
 type Result = Awaited<ReturnType<typeof lookupDictionary>>;
@@ -20,14 +21,16 @@ type Result = Awaited<ReturnType<typeof lookupDictionary>>;
 const titleMax = 60;
 type Props = { word: string; language: DictionaryLanguage; close: () => void };
 
-export function DictionaryPanel({ word, language, close }: Props) {
+export function DictionaryPanel({ word: selected, language, close }: Props) {
+  // A tapped synonym replaces the selected text as what is being looked up.
+  const [word, setWord] = useState(selected);
   const [expanded, setExpanded] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [state, setState] = useState<Result | "offline" | "error">();
   const { dictionary } = messages;
-  const [tab, setTab] = useState<"definition" | "michaelis">("definition");
-  // Michaelis is a Portuguese dictionary, and only takes what could be a headword.
-  const michaelis = language === "pt" && searchable(word);
+  const [tab, setTab] = useState<"definition" | "michaelis" | "synonyms">("definition");
+  // Michaelis and the synonyms are Portuguese, and only take what could be a headword.
+  const portuguese = language === "pt" && searchable(word);
 
   useEffect(() => {
     let active = true;
@@ -48,12 +51,20 @@ export function DictionaryPanel({ word, language, close }: Props) {
 
   return (
     <Sheet variant="compact" title={word.length > titleMax ? `${word.slice(0, titleMax - 1)}…` : word} closeLabel={dictionary.close} onClose={close}
-      footer={michaelis && <TabBar label={dictionary.sources} value={tab} onChange={setTab} items={[
+      footer={portuguese && <TabBar label={dictionary.sources} value={tab} onChange={setTab} items={[
         { value: "definition", label: dictionary.definition, icon: "dictionary" },
         { value: "michaelis", label: dictionary.michaelis, icon: "globe" },
+        { value: "synonyms", label: dictionary.synonyms, icon: "synonyms" },
       ]} />}>
       <div className={styles.lookup}>
-        {tab === "michaelis" ? <Michaelis term={baseForm(word, results)} /> : <>
+        {tab === "michaelis" && <Michaelis term={baseForm(word, results)} />}
+        {tab === "synonyms" && <Synonyms term={baseForm(word, results)} select={synonym => {
+          setWord(synonym);
+          setState(undefined);
+          setExpanded(false);
+          setTab("definition");
+        }} />}
+        {tab === "definition" && <>
         <Text variant="label" tone="muted">{dictionary.languages[language]}</Text>
         {isError && <div>
           <Notice>{dictionary[state]}</Notice>
@@ -63,7 +74,7 @@ export function DictionaryPanel({ word, language, close }: Props) {
           </Button>
         </div>}
         {Array.isArray(state) && state.length === 0 && <Text>{dictionary.empty}</Text>}
-        {michaelis && (isError || (Array.isArray(state) && state.length === 0)) && <div className={styles.more}>
+        {portuguese && (isError || (Array.isArray(state) && state.length === 0)) && <div className={styles.more}>
           <Button variant="quiet" onClick={() => setTab("michaelis")}>{dictionary.michaelisSearch}</Button>
         </div>}
         {displayed.map(entry => (

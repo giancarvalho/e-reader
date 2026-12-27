@@ -1,6 +1,10 @@
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 import withSerwistInit from "@serwist/next";
 
 const revision = process.env.GITHUB_SHA ?? crypto.randomUUID();
+// Hashed by content, so a deploy does not make every device download the synonyms again.
+const synonyms = createHash("sha256").update(readFileSync("public/wordnet/pt.json")).digest("hex");
 
 const withSerwist = withSerwistInit({
   swSrc: "src/app/sw.ts",
@@ -11,7 +15,7 @@ const withSerwist = withSerwistInit({
   additionalPrecacheEntries: [
     "/", "/estante-offline", "/ler", "/diagnostico", "/dicionarios", "/creditos", "/manifest.webmanifest",
     "/icons/book-192.png", "/icons/book-512.png",
-  ].map(url => ({ url, revision })),
+  ].map(url => ({ url, revision })).concat({ url: "/wordnet/pt.json", revision: synonyms }),
 });
 
 const commit = process.env.VERCEL_GIT_COMMIT_SHA ?? process.env.GITHUB_SHA;

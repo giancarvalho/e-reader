@@ -12,3 +12,10 @@
   flex-direction: column;
   flex: 1;
 }
+
+/* The first word of a line starts under the label: pulls back the padding of the quiet buttons. */
+.words {
+  display: flex;
+  flex-wrap: wrap;
+  margin-inline-start: calc(-1 * var(--space-16));
+}
