@@ -14,8 +14,9 @@
   font: var(--font-caption) var(--font-ui);
   font-weight: 600;
   color: var(--color-muted);
-  background: transparent;
-  border: var(--chip-border) solid color-mix(in srgb, var(--color-muted) 40%, transparent);
+  background: color-mix(in srgb, var(--color-ink) 7%, transparent);
+  /* Never seen, but kept so the chip still has an edge in forced-colors mode. */
+  border: var(--chip-border) solid transparent;
   border-radius: var(--radius-control);
   cursor: pointer;
   transition: background var(--transition-short), border-color var(--transition-short), color var(--transition-short);
@@ -29,13 +30,12 @@
 }
 
 .chip:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--color-ink) 8%, transparent);
+  background: color-mix(in srgb, var(--color-ink) 12%, transparent);
 }
 
 .chip[aria-pressed="true"] {
   color: var(--color-accent-text);
-  background: color-mix(in srgb, var(--color-accent) 14%, transparent);
-  border-color: var(--color-accent);
+  background: color-mix(in srgb, var(--color-accent) 16%, transparent);
 }
 
 .chip:focus-visible {
@@ -51,7 +51,6 @@
 .chip[data-variant="add"] {
   inline-size: var(--chip-size);
   padding: 0;
-  border-style: dashed;
 }
 
 .chip[data-variant="add"]::after {
@@ -60,8 +59,7 @@
 
 .chip[data-variant="add"][aria-expanded="true"] {
   color: var(--color-accent-text);
-  border-style: solid;
-  border-color: var(--color-accent);
+  background: color-mix(in srgb, var(--color-accent) 16%, transparent);
 }
 
 .chip[data-variant="choice"] {
@@ -69,7 +67,10 @@
   block-size: var(--touch-target);
   padding: 0;
   font-size: 1.375rem;
-  border-color: transparent;
+}
+
+.chip[data-variant="choice"]:not([aria-pressed="true"], :hover) {
+  background: transparent;
 }
 
 .chip[data-variant="choice"]::after {
