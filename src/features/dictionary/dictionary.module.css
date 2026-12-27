@@ -6,8 +6,9 @@
 
 .more { justify-self: start; }
 
-.tabs {
+/* Lets the external page fill what is left of the sheet. */
+.lookup {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-8);
+  flex-direction: column;
+  flex: 1;
 }

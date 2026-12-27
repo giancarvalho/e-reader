@@ -4,6 +4,7 @@ import { BookCard } from "@/design-system/components/BookCard";
 import { Button } from "@/design-system/components/Button";
 import { Chip } from "@/design-system/components/Chip";
 import { WebFrame } from "@/design-system/components/WebFrame";
+import { TabBarExample } from "./TabBarExample";
 import { Icon } from "@/design-system/components/Icon";
 import { Notice } from "@/design-system/components/Notice";
 import { ColorField } from "@/design-system/components/ColorField";
@@ -87,6 +88,7 @@ export default function DesignCatalog() {
             {(["amber", "green", "blue", "pink"] as const).map(tone => <Swatch key={tone} tone={tone} selected={tone === "green"} />)}
           </div>
           <ColorField label={catalog.color} value="#b5532f" onChange={() => undefined} />
+          <TabBarExample />
           <WebFrame src="about:blank" title={catalog.frame} tint />
           <Section title={catalog.section}><Text>{catalog.body}</Text></Section>
           <Section variant="outlined" title={catalog.section}><Text>{catalog.body}</Text></Section>

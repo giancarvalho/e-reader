@@ -69,7 +69,8 @@ qualquer dependência pendente que bloqueie uma tarefa posterior.
   entrada, ou com texto que não pode ser verbete (vírgulas, mais de 100
   caracteres), o painel diz "Nenhuma definição encontrada." sem consultar a rede.
   Não há busca palavra a palavra nem tradução.
-  Em livros em português, o painel tem as abas **Definição** (o dicionário do app,
+  Em livros em português, o painel tem, numa barra embaixo (`TabBar`, altura fixa do
+  painel), as abas **Definição** (o dicionário do app,
   sempre a primeira a abrir) e **Michaelis**, que mostra o site deles num iframe
   (`WebFrame` com `tint`, recolorido por `--frame-filter`/`--frame-blend` de cada
   tema). Nada é enviado ao Michaelis antes de tocar na aba. Ela envia a forma base

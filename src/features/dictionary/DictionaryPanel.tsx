@@ -7,6 +7,7 @@ import { Link } from "@/design-system/components/Link";
 import { List, ListItem } from "@/design-system/components/List";
 import { Notice } from "@/design-system/components/Notice";
 import { Sheet } from "@/design-system/components/Sheet";
+import { TabBar } from "@/design-system/components/TabBar";
 import { Text } from "@/design-system/components/Text";
 import { lookupDictionary, searchable, type DictionaryLanguage } from "@/lib/dictionary/lookup";
 import { isOnline } from "@/lib/online";
@@ -46,16 +47,14 @@ export function DictionaryPanel({ word, language, close }: Props) {
   const canExpand = results.length > 1 || (results[0]?.definitions.length ?? 0) > 2;
 
   return (
-    <Sheet variant="compact" title={word.length > titleMax ? `${word.slice(0, titleMax - 1)}…` : word} closeLabel={dictionary.close} onClose={close}>
+    <Sheet variant="compact" title={word.length > titleMax ? `${word.slice(0, titleMax - 1)}…` : word} closeLabel={dictionary.close} onClose={close}
+      footer={michaelis && <TabBar label={dictionary.sources} value={tab} onChange={setTab} items={[
+        { value: "definition", label: dictionary.definition, icon: "dictionary" },
+        { value: "michaelis", label: dictionary.michaelis, icon: "globe" },
+      ]} />}>
       <div className={styles.lookup}>
-        <Text variant="label" tone="muted">{dictionary.languages[language]}</Text>
-        {michaelis && <div className={styles.tabs} role="group" aria-label={dictionary.sources}>
-          {(["definition", "michaelis"] as const).map(name => (
-            <Button key={name} variant={tab === name ? "primary" : "secondary"} aria-pressed={tab === name}
-              onClick={() => setTab(name)}>{dictionary[name]}</Button>
-          ))}
-        </div>}
         {tab === "michaelis" ? <Michaelis term={baseForm(word, results)} /> : <>
+        <Text variant="label" tone="muted">{dictionary.languages[language]}</Text>
         {isError && <div>
           <Notice>{dictionary[state]}</Notice>
           <Link href="/dicionarios">{dictionary.offlineTitle}</Link>

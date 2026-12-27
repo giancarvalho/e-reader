@@ -12,12 +12,14 @@ function isBackdrop(event: MouseEvent<HTMLDialogElement>) {
   return event.clientX < left || event.clientX >= right || event.clientY < top || event.clientY >= bottom;
 }
 
-export function Sheet({ title, closeLabel, onClose, children, variant }: {
+export function Sheet({ title, closeLabel, onClose, children, variant, footer }: {
   title: string;
   variant?: "compact";
   closeLabel?: string;
   onClose: () => void;
   children: ReactNode;
+  /** A bar pinned under the content. The sheet then keeps one height, so the bar stays put as content changes. */
+  footer?: ReactNode;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const pressedBackdrop = useRef(false);
@@ -42,7 +44,7 @@ export function Sheet({ title, closeLabel, onClose, children, variant }: {
   }, []);
 
   return (
-    <dialog ref={dialog} aria-labelledby={headingId} className={styles.dialog} data-variant={variant}
+    <dialog ref={dialog} aria-labelledby={headingId} className={styles.dialog} data-variant={variant} data-footer={footer ? "" : undefined}
       onPointerDown={event => { pressedBackdrop.current = event.button === 0 && isBackdrop(event); }}
       onClick={event => {
         const shouldClose = pressedBackdrop.current && isBackdrop(event);
@@ -60,6 +62,7 @@ export function Sheet({ title, closeLabel, onClose, children, variant }: {
         </div>
         {children}
       </div>
+      {footer && <div className={styles.footer}>{footer}</div>}
     </dialog>
   );
 }

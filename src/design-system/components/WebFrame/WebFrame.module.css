@@ -1,5 +1,7 @@
 .frame {
   block-size: 60dvh;
+  /* In a flex column (a sheet with a footer) it takes the room left instead. */
+  flex: 1 0 12rem;
   background: var(--color-bg);
   isolation: isolate;
 }

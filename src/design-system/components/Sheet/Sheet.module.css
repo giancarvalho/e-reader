@@ -42,3 +42,28 @@
 }
 
 .dialog[data-variant="compact"] .header { align-items: center; }
+
+/* With a footer the sheet has a fixed height, the content scrolls inside it and the footer spans the edges. */
+.dialog[data-footer] {
+  block-size: max(70dvh, 26rem);
+  padding-block-end: 0;
+  overflow: hidden;
+}
+
+.dialog[data-footer][open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.dialog[data-footer] .content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-block-size: 0;
+  overflow-y: auto;
+  /* Room for focus rings, which the scrolling box would otherwise clip. */
+  margin: calc(-1 * var(--space-8)) calc(-1 * var(--space-8)) 0;
+  padding: var(--space-8) var(--space-8) 0;
+}
+
+.footer { margin-inline: calc(-1 * var(--space-16)); }
