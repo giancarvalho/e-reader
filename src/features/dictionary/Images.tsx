@@ -13,6 +13,6 @@ export function googleImagesUrl(term: string) {
 /** Not tinted: recoloring would spoil the pictures. */
 export function Images({ term }: { term: string }) {
   const { dictionary } = messages;
-  return <ExternalPage src={bingImagesUrl(term)} title={dictionary.images} offline={dictionary.imagesOffline}
+  return <ExternalPage name="images" src={bingImagesUrl(term)} title={dictionary.images} offline={dictionary.imagesOffline}
     link={{ href: googleImagesUrl(term), label: dictionary.openGoogle }} />;
 }

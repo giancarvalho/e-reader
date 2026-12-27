@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { lookupDictionary } from "@/lib/dictionary/lookup";
 import { DictionaryPanel } from "./DictionaryPanel";
 import { baseForm } from "./Michaelis";
+import { clearGestureLog, readGestureLog } from "@/lib/gesture-log";
 import { findSynonyms } from "@/lib/dictionary/synonyms";
 
 vi.mock("@/lib/dictionary/lookup", async original => ({
@@ -97,6 +98,20 @@ it("sends nothing to the image search until its tab is opened, and not offline",
   await userEvent.click(screen.getByRole("button", { name: "Imagens" }));
   expect(screen.getByText("A busca de imagens precisa de internet.")).toBeTruthy();
   expect(screen.queryByTitle("Imagens")).toBeNull();
+});
+
+it("traces each page loaded in the image frame, without the searched text", async () => {
+  clearGestureLog();
+  render(<DictionaryPanel word="casa" language="pt" initialTab="images" close={() => undefined} />);
+  const frame = screen.getByTitle("Imagens");
+  fireEvent.load(frame);
+  fireEvent.load(frame);
+  await userEvent.click(screen.getByRole("button", { name: "Definição" }));
+  const log = readGestureLog().filter(entry => entry.k.startsWith("web-frame"));
+  expect(log.map(entry => [entry.k, entry.d?.load ?? entry.d?.loads])).toEqual([
+    ["web-frame-open", undefined], ["web-frame-load", 1], ["web-frame-load", 2], ["web-frame-close", 2],
+  ]);
+  expect(JSON.stringify(log)).not.toContain("casa");
 });
 
 it("does not take the first part of a missing compound as its base form", () => {

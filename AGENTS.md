@@ -199,6 +199,11 @@ qualquer dependência pendente que bloqueie uma tarefa posterior.
   com `deleted` e `ok`), `store-save-failed` (nome do erro), `annotation-draw`
   (quantos grifos foram apagados da tela e se algum apagamento falhou) e
   `annotation-draw-stalled` (o desenho dos grifos ficou preso por mais de 3 s).
+  As páginas externas do dicionário (Michaelis, imagens) deixam
+  `web-frame-open`, `web-frame-load` (um por página carregada no quadro, também
+  ao tocar dentro dele; tempo, tamanho e se o painel está aberto) e
+  `web-frame-close` (total de cargas), sem o texto nem o endereço. O app não lê
+  o conteúdo do quadro, então não sabe se a resposta veio vazia.
 - Capítulo do EPUB: o iframe usa `sandbox="allow-same-origin allow-scripts"`
   porque o WebKit (iOS) não executa os ouvintes que o app registra num documento
   cujo frame não pode rodar scripts, o que desativava todo toque no texto. Por
