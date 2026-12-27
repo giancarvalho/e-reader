@@ -1,7 +1,7 @@
 .chip {
   --chip-size: 2rem;
   --chip-border: 1px;
-  /* How far the touch target extends past the pill; the border is outside the area the inset is measured from. */
+  /* How far the touch target extends past the chip; the border is outside the area the inset is measured from. */
   --chip-reach: calc((var(--touch-target) - var(--chip-size)) / 2 + var(--chip-border));
 
   position: relative;
@@ -16,12 +16,12 @@
   color: var(--color-muted);
   background: transparent;
   border: var(--chip-border) solid color-mix(in srgb, var(--color-muted) 40%, transparent);
-  border-radius: var(--radius-round);
+  border-radius: var(--radius-control);
   cursor: pointer;
   transition: background var(--transition-short), border-color var(--transition-short), color var(--transition-short);
 }
 
-/* The pill is small, the touch target is not: the invisible area reaches the 44 px minimum. */
+/* The chip is small, the touch target is not: the invisible area reaches the 44 px minimum. */
 .chip::after {
   content: "";
   position: absolute;
