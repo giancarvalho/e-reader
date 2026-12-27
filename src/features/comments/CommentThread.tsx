@@ -107,8 +107,9 @@ export function CommentThread({ identity, annotation, rows, save, reactions, clo
             <IconButton icon="close" label={comments.close} onClick={close} />
           </div>
         </div>
-        {(annotation.note || thread.length > 0) && <div className={styles.replies}>
+        <div className={styles.replies}>
           {annotation.note && <Text>{annotation.note}</Text>}
+          <ReactionBar identity={identity} target={{ annotation_id: annotation.id }} rows={reactions.rows} save={reactions.save} />
           {thread.length > 0 && <List>
             {thread.map(row => {
               const own = row.author_id === identity.user;
@@ -131,12 +132,12 @@ export function CommentThread({ identity, annotation, rows, save, reactions, clo
                         return stored;
                       }} />
                     : <Text>{row.text}</Text>}
-                  <ReactionBar identity={identity} commentId={row.id} rows={reactions.rows} save={reactions.save} />
+                  <ReactionBar identity={identity} target={{ comment_id: row.id }} rows={reactions.rows} save={reactions.save} />
                 </ListItem>
               );
             })}
           </List>}
-        </div>}
+        </div>
         {failed && <Notice live="alert">{messages.annotations.saveFailed}</Notice>}
         {composing && <form className={styles.composer} onSubmit={submit}>
           <TextArea ref={replyField} label={comments.reply} hideLabel value={reply}

@@ -114,6 +114,17 @@ it("traces each page loaded in the image frame, without the searched text", asyn
   expect(JSON.stringify(log)).not.toContain("casa");
 });
 
+it("asks Bing again for the pictures with the subtle reload button", async () => {
+  clearGestureLog();
+  render(<DictionaryPanel word="casa" language="pt" initialTab="images" close={() => undefined} />);
+  const first = screen.getByTitle("Imagens");
+  await userEvent.click(screen.getByRole("button", { name: "Recarregar imagens" }));
+  const second = screen.getByTitle("Imagens");
+  expect(second).not.toBe(first);
+  expect(second.getAttribute("src")).toContain("form=HDRSC2");
+  expect(readGestureLog().some(entry => entry.k === "web-frame-reload")).toBe(true);
+});
+
 it("does not take the first part of a missing compound as its base form", () => {
   expect(baseForm("guarda-chuva", [{ word: "guarda" }])).toBe("guarda-chuva");
   expect(baseForm("casas", [{ word: "casa" }])).toBe("casa");

@@ -6,6 +6,15 @@
 
 .more { justify-self: start; }
 
+.external {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+}
+
+.external button[data-variant="icon"] { color: var(--color-muted); }
+
 /* Lets the external page fill what is left of the sheet. */
 .lookup {
   display: flex;

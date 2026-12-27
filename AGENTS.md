@@ -84,7 +84,9 @@ qualquer dependência pendente que bloqueie uma tarefa posterior.
   aba Definição. O arquivo é gerado à mão por `scripts/wordnet/build.mjs` e versionado.
   A aba **Imagens** (todos os livros) mostra a busca do Bing num iframe, com busca
   segura no modo estrito e sem `tint` (fotos não são recoloridas), e o link **Abrir no
-  Google** (o Google não permite iframe). **Ver imagens**, no menu da seleção, abre o
+  Google** (o Google não permite iframe). O Bing às vezes responde vazio e o app
+  não enxerga isso, então há um botão discreto **Recarregar imagens**, que pede o
+  endereço usado pelas abas do próprio Bing. **Ver imagens**, no menu da seleção, abre o
   painel direto nela; sem internet o item fica desativado. O texto selecionado só vai
   ao Bing quando a pessoa pede as imagens.
   Editar grifo: um lápis (só nos seus grifos), no painel do grifo e na lista de
@@ -130,14 +132,15 @@ qualquer dependência pendente que bloqueie uma tarefa posterior.
   Sem a API (iOS antes do 17.2) o app volta à seleção real. Os e2e leem o trecho por
   `e2e/support/selection.ts`; `getSelection()` não serve mais para isso. `e2e/reader-selection.spec.ts` cobre o iOS no
   WebKit e o cancelamento do Android no Chromium.
-- Reações (`reactions`, `src/features/comments`): só nas respostas, abaixo de cada
-  uma. Um chip por emoji com a contagem; o seu fica em terracota; tocar reage ou
+- Reações (`reactions`, `src/features/comments`): no próprio grifo (no topo do
+  painel dele, depois da nota, se houver) e abaixo de cada resposta. Cada linha
+  aponta para um dos dois (`annotation_id` ou `comment_id`, nunca ambos). Um chip por emoji com a contagem; o seu fica em terracota; tocar reage ou
   tira a reação; segurar 500 ms mostra quem reagiu (sem hover); o "+" abre a faixa
   de escolha. A lista oferecida é `reactionEmojis` em `reactions.ts`, **o único
   lugar a editar para oferecer mais emojis**: o banco só confere que o valor é um
   texto curto e sem espaços, então ampliar a lista não exige migration, e reações
   já gravadas com um emoji que saiu da lista continuam aparecendo. Cada reação é
-  uma linha por (resposta, pessoa, emoji) com `id` derivado desses três
+  uma linha por (grifo ou resposta, pessoa, emoji) com `id` derivado desses três
   (`reactionId` no app, `private.reaction_id` no banco; um teste de integração
   confere que os dois concordam); remover marca `deleted_at` e reagir de novo
   restaura a mesma linha. Reagir grava no aparelho e sincroniza depois, como os
