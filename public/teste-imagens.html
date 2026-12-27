@@ -1,0 +1,48 @@
+<!doctype html>
+<!-- Temporary page to compare frame variants on a real iPhone. Remove before merging. -->
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Teste de imagens</title>
+<style>
+body { margin: 0; padding: 12px; font: 16px system-ui, sans-serif; }
+input, button { font: inherit; min-height: 44px; }
+input { width: 100%; box-sizing: border-box; }
+nav { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 8px 0; }
+iframe { width: 100%; height: 60vh; border: 1px solid #999; }
+</style>
+</head>
+<body>
+<input id="term" value="camada" aria-label="Palavra">
+<nav></nav>
+<p id="now">Toque em um número.</p>
+<div id="stage"></div>
+<script>
+const app = "allow-scripts allow-same-origin allow-forms";
+const full = term => ({ q: term, adlt: "strict", setlang: "pt-BR", mkt: "pt-BR" });
+const variants = [
+  ["como no app", full, app, "no-referrer"],
+  ["endereço que o Bing usa nas abas", term => ({ ...full(term), form: "HDRSC2", first: "1" }), app, "no-referrer"],
+  ["sem idioma e região", term => ({ q: term, adlt: "strict" }), app, "no-referrer"],
+  ["informando o site de origem", full, app, ""],
+  ["sem as restrições do quadro", full, null, "no-referrer"],
+];
+variants.forEach(([name, params, sandbox, referrer], index) => {
+  const button = document.createElement("button");
+  button.textContent = index + 1;
+  button.onclick = () => {
+    const frame = document.createElement("iframe");
+    frame.title = name;
+    if (sandbox) frame.setAttribute("sandbox", sandbox);
+    if (referrer) frame.referrerPolicy = referrer;
+    frame.src = "https://www.bing.com/images/search?" + new URLSearchParams(params(document.getElementById("term").value));
+    document.getElementById("stage").replaceChildren(frame);
+    document.getElementById("now").textContent = `Variação ${index + 1}: ${name}`;
+  };
+  document.querySelector("nav").append(button);
+});
+</script>
+</body>
+</html>
