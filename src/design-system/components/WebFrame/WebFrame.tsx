@@ -6,10 +6,17 @@ import styles from "./WebFrame.module.css";
  * The frame may run its own scripts but cannot open windows or navigate the app away, and learns nothing about
  * the screen that embeds it.
  */
-export function WebFrame({ src, title, tint = false }: { src: string; title: string; tint?: boolean }) {
+export function WebFrame({ src, title, tint = false, onLoad }: {
+  src: string;
+  title: string;
+  tint?: boolean;
+  /** Fires for every page loaded in the frame, including the ones reached by tapping inside it. */
+  onLoad?: (frame: HTMLIFrameElement) => void;
+}) {
   return (
     <div className={styles.frame} data-tint={tint || undefined}>
-      <iframe src={src} title={title} referrerPolicy="no-referrer"
+      <iframe src={src} title={title} onLoad={event => onLoad?.(event.currentTarget)}
+        referrerPolicy="no-referrer"
         sandbox="allow-scripts allow-same-origin allow-forms" />
     </div>
   );

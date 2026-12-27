@@ -18,6 +18,6 @@ export function michaelisUrl(term: string) {
 
 export function Michaelis({ term }: { term: string }) {
   const { dictionary } = messages;
-  return <ExternalPage src={michaelisUrl(term)} title={dictionary.michaelis} tint offline={dictionary.michaelisOffline}
+  return <ExternalPage name="michaelis" src={michaelisUrl(term)} title={dictionary.michaelis} tint offline={dictionary.michaelisOffline}
     link={{ href: michaelisUrl(term), label: dictionary.openSite }} />;
 }
