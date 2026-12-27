@@ -12,6 +12,7 @@ import { Text } from "@/design-system/components/Text";
 import { lookupDictionary, searchable, type DictionaryLanguage } from "@/lib/dictionary/lookup";
 import { isOnline } from "@/lib/online";
 import { messages } from "@/lib/messages/pt-br";
+import { Images } from "./Images";
 import { baseForm, Michaelis } from "./Michaelis";
 import { Synonyms } from "./Synonyms";
 import styles from "./dictionary.module.css";
@@ -19,16 +20,17 @@ import styles from "./dictionary.module.css";
 type Result = Awaited<ReturnType<typeof lookupDictionary>>;
 /** A long selection is looked up whole, but the title only needs its start. */
 const titleMax = 60;
-type Props = { word: string; language: DictionaryLanguage; close: () => void };
+export type DictionaryTab = "definition" | "michaelis" | "synonyms" | "images";
+type Props = { word: string; language: DictionaryLanguage; initialTab?: DictionaryTab; close: () => void };
 
-export function DictionaryPanel({ word: selected, language, close }: Props) {
+export function DictionaryPanel({ word: selected, language, initialTab = "definition", close }: Props) {
   // A tapped synonym replaces the selected text as what is being looked up.
   const [word, setWord] = useState(selected);
   const [expanded, setExpanded] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [state, setState] = useState<Result | "offline" | "error">();
   const { dictionary } = messages;
-  const [tab, setTab] = useState<"definition" | "michaelis" | "synonyms">("definition");
+  const [tab, setTab] = useState<DictionaryTab>(initialTab);
   // Michaelis and the synonyms are Portuguese, and only take what could be a headword.
   const portuguese = language === "pt" && searchable(word);
 
@@ -51,10 +53,13 @@ export function DictionaryPanel({ word: selected, language, close }: Props) {
 
   return (
     <Sheet variant="compact" title={word.length > titleMax ? `${word.slice(0, titleMax - 1)}…` : word} closeLabel={dictionary.close} onClose={close}
-      footer={portuguese && <TabBar label={dictionary.sources} value={tab} onChange={setTab} items={[
+      footer={<TabBar label={dictionary.sources} value={tab} onChange={setTab} items={[
         { value: "definition", label: dictionary.definition, icon: "dictionary" },
-        { value: "michaelis", label: dictionary.michaelis, icon: "globe" },
-        { value: "synonyms", label: dictionary.synonyms, icon: "synonyms" },
+        ...(portuguese ? [
+          { value: "michaelis", label: dictionary.michaelis, icon: "globe" },
+          { value: "synonyms", label: dictionary.synonyms, icon: "synonyms" },
+        ] as const : []),
+        { value: "images", label: dictionary.images, icon: "image" },
       ]} />}>
       <div className={styles.lookup}>
         {tab === "michaelis" && <Michaelis term={baseForm(word, results)} />}
@@ -64,6 +69,7 @@ export function DictionaryPanel({ word: selected, language, close }: Props) {
           setExpanded(false);
           setTab("definition");
         }} />}
+        {tab === "images" && <Images term={word} />}
         {tab === "definition" && <>
         <Text variant="label" tone="muted">{dictionary.languages[language]}</Text>
         {isError && <div>

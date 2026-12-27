@@ -83,6 +83,22 @@ it("says when there is no synonym, and offers to retry a failed load", async () 
   expect(await screen.findByText("Nenhum sinônimo encontrado.")).toBeTruthy();
 });
 
+it("opens on the images when asked from the selection, filtered, with a way out to Google", () => {
+  render(<DictionaryPanel word="casa grande" language="en" initialTab="images" close={() => undefined} />);
+  const src = screen.getByTitle("Imagens").getAttribute("src");
+  expect(src).toContain("https://www.bing.com/images/search?q=casa+grande&adlt=strict");
+  expect(screen.getByRole("link", { name: "Abrir no Google" }).getAttribute("href")).toContain("udm=2&q=casa+grande");
+});
+
+it("sends nothing to the image search until its tab is opened, and not offline", async () => {
+  vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+  render(<DictionaryPanel word="casa" language="pt" close={() => undefined} />);
+  expect(screen.queryByTitle("Imagens")).toBeNull();
+  await userEvent.click(screen.getByRole("button", { name: "Imagens" }));
+  expect(screen.getByText("A busca de imagens precisa de internet.")).toBeTruthy();
+  expect(screen.queryByTitle("Imagens")).toBeNull();
+});
+
 it("does not take the first part of a missing compound as its base form", () => {
   expect(baseForm("guarda-chuva", [{ word: "guarda" }])).toBe("guarda-chuva");
   expect(baseForm("casas", [{ word: "casa" }])).toBe("casa");
