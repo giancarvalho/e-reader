@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { Button } from "@/design-system/components/Button";
-import { Chip } from "@/design-system/components/Chip";
 import { Heading } from "@/design-system/components/Heading";
 import { Link } from "@/design-system/components/Link";
 import { List, ListItem } from "@/design-system/components/List";
@@ -52,7 +51,8 @@ export function DictionaryPanel({ word, language, close }: Props) {
         <Text variant="label" tone="muted">{dictionary.languages[language]}</Text>
         {michaelis && <div className={styles.tabs} role="group" aria-label={dictionary.sources}>
           {(["definition", "michaelis"] as const).map(name => (
-            <Chip key={name} label={dictionary[name]} pressed={tab === name} onClick={() => setTab(name)}>{dictionary[name]}</Chip>
+            <Button key={name} variant={tab === name ? "primary" : "secondary"} aria-pressed={tab === name}
+              onClick={() => setTab(name)}>{dictionary[name]}</Button>
           ))}
         </div>}
         {tab === "michaelis" ? <Michaelis term={baseForm(word, results)} /> : <>
