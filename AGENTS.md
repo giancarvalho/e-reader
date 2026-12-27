@@ -84,7 +84,9 @@ qualquer dependência pendente que bloqueie uma tarefa posterior.
   aba Definição. O arquivo é gerado à mão por `scripts/wordnet/build.mjs` e versionado.
   A aba **Imagens** (todos os livros) mostra a busca do Bing num iframe, com busca
   segura no modo estrito e sem `tint` (fotos não são recoloridas), e o link **Abrir no
-  Google** (o Google não permite iframe). **Ver imagens**, no menu da seleção, abre o
+  Google** (o Google não permite iframe). O Bing às vezes responde vazio e o app
+  não enxerga isso, então há um botão discreto **Recarregar imagens**, que pede o
+  endereço usado pelas abas do próprio Bing. **Ver imagens**, no menu da seleção, abre o
   painel direto nela; sem internet o item fica desativado. O texto selecionado só vai
   ao Bing quando a pessoa pede as imagens.
   Editar grifo: um lápis (só nos seus grifos), no painel do grifo e na lista de

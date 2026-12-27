@@ -264,6 +264,7 @@ export const messages = {
     images: "Imagens",
     imagesOffline: "A busca de imagens precisa de internet.",
     openGoogle: "Abrir no Google",
+    reloadImages: "Recarregar imagens",
     michaelisSearch: "Procurar no Michaelis",
     michaelisOffline: "A consulta ao Michaelis precisa de internet.",
     openSite: "Abrir no site",

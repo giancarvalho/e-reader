@@ -15,6 +15,7 @@ const paths = {
   more: "M5 12h.01m7 0h.01m7 0h.01",
   plus: "M12 5v14M5 12h14",
   send: "m4 4 16 8-16 8 3-8-3-8Zm3 8h13",
+  reload: "M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5",
   install: "M12 4v11m-4-4 4 4 4-4M5 20h14",
 } as const;
 
