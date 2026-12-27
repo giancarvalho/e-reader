@@ -17,6 +17,8 @@ O catálogo visual dos componentes, nos temas Dia e Noite, roda em
 | `Chip` | Pílula pequena de alternar (`toggle`, ex.: emoji com contagem; `pressed` marca o que é seu), o "+" redondo que abre uma escolha (`add`) e cada opção dessa escolha (`choice`) | `label` é obrigatório (o conteúdo costuma ser só emoji e número). A pílula tem 32 px, mas a área de toque chega a 44 px |
 | `Icon` | Ícone decorativo (`close`, `reply`, `trash`, `conversation`, `more`, `send`, `install`, `plus`); herda a cor do texto e fica oculto para leitores de tela | Para ícone clicável, use `IconButton`. Ícone novo entra em `Icon.tsx` |
 | `IconButton` | Botão só com ícone. `icon` e `label` obrigatórios (o rótulo é o nome acessível); repassa `aria-expanded`, `type`, `disabled`, `loading` | Substitui o caractere `×` e qualquer `<Button variant="icon">` com SVG solto |
+| `TabBar` | As visões de um painel (ícone sobre o nome, colunas iguais), embaixo, ao alcance do polegar | Passe como `footer` da `Sheet` |
+| `WebFrame` | Página de outro site dentro do app (Michaelis, imagens). `title` obrigatório; `tint` recolore o quadro conforme o tema (invertido nos escuros), só para páginas sem fotos | O iframe é isolado (sem abrir janelas nem navegar o app) e não envia referência |
 | `Progress` | Barra de progresso com nome acessível e, opcionalmente, o valor ao lado (`valueText`, que nunca quebra de linha) | Substitui `<progress>` cru |
 | `Swatch` | Amostra de uma cor de grifo (`tone`: `amber`, `green`, `blue`, `pink`); `selected` desenha o anel | Decorativo: o botão que a contém dá o nome |
 | `ColorField` | Seletor de cor com rótulo | Substitui `<input type="color">` |

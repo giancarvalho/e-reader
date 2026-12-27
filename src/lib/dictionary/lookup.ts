@@ -27,7 +27,7 @@ export function dictionaryTerm(selection: string) {
 }
 
 /** Headwords are built with the same rule (scripts/dict/build.mjs): letters, digits, apostrophes, hyphens and spaces. */
-function searchable(term: string) {
+export function searchable(term: string) {
   return term.length <= 100 && /^[\p{L}\p{N}][\p{L}\p{M}\p{N}' -]*$/u.test(term);
 }
 

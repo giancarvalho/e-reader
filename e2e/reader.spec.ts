@@ -156,6 +156,11 @@ test("opens a local EPUB, navigates its index and restores the last chapter offl
     await expect(dictionary.getByRole("link", { name: "Wikcionário", exact: true })).toHaveAttribute("href", "https://pt.wiktionary.org/wiki/cap%C3%ADtulo");
     await expect(dictionary.getByText("Histórico e autores", { exact: true })).toHaveCount(0);
     await expect(dictionary.getByText("Definições adaptadas", { exact: true })).toHaveCount(0);
+    // Michaelis is stubbed: the test never depends on their site being up.
+    await page.route("https://michaelis.uol.com.br/**", route => route.fulfill({ contentType: "text/html", body: "<p>Verbete de teste</p>" }));
+    await dictionary.getByRole("button", { name: "Michaelis", exact: true }).click();
+    await expect(dictionary.frameLocator('iframe[title="Michaelis"]').getByText("Verbete de teste")).toBeVisible();
+    await dictionary.getByRole("button", { name: "Definição", exact: true }).click();
     await dictionary.getByRole("heading", { name: "capítulo", exact: true }).click();
     await expect(dictionary).toBeVisible();
     await page.mouse.click(1, 1);

@@ -1,0 +1,19 @@
+.frame {
+  block-size: 60dvh;
+  /* In a flex column (a sheet with a footer) it takes the room left instead. */
+  flex: 1 0 12rem;
+  background: var(--color-bg);
+  isolation: isolate;
+}
+
+.frame iframe {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  border: 0;
+}
+
+.frame[data-tint] iframe {
+  filter: var(--frame-filter);
+  mix-blend-mode: var(--frame-blend);
+}

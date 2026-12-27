@@ -5,3 +5,10 @@
 }
 
 .more { justify-self: start; }
+
+/* Lets the external page fill what is left of the sheet. */
+.lookup {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}

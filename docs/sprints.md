@@ -100,3 +100,11 @@ revisão de precisão contextual em 100 palavras de cada idioma ainda estão pen
 
 O beta em aparelho real exige acesso ao projeto hospedado, dois membros e
 livros de teste. Registre os resultados de campo à parte dos checks da CI.
+
+## Consulta no leitor
+
+| Sprint | Entrega | Critério de aceitação |
+| --- | --- | --- |
+| **12 — Michaelis no painel** | Abas Definição e Michaelis, o site em iframe com o tema do leitor. | Definição abre primeiro; o Michaelis só carrega ao tocar; sem internet avisa. Em iPhone: rolagem e tema escuro. |
+| **13 — Sinônimos** | Aba Sinônimos com o OpenWordNet-PT, offline, com crédito. | Consultar em modo avião; tocar num sinônimo consulta a palavra. |
+| **14 — Imagens** | Aba Imagens (Bing), item Ver imagens no menu da seleção e link para o Google. | Nada é enviado antes do toque; aviso sem internet. Em iPhone: resultados do Bing e busca segura. |
