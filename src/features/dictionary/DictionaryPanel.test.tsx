@@ -5,11 +5,14 @@ import { afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { lookupDictionary } from "@/lib/dictionary/lookup";
 import { DictionaryPanel } from "./DictionaryPanel";
 import { baseForm } from "./Michaelis";
+import { findSynonyms } from "@/lib/dictionary/synonyms";
 
 vi.mock("@/lib/dictionary/lookup", async original => ({
   ...await original<typeof import("@/lib/dictionary/lookup")>(),
   lookupDictionary: vi.fn(),
 }));
+
+vi.mock("@/lib/dictionary/synonyms", () => ({ findSynonyms: vi.fn() }));
 
 beforeAll(() => {
   HTMLDialogElement.prototype.showModal = function () { this.open = true; };
@@ -55,6 +58,29 @@ it("says it needs a connection instead of loading the page offline", async () =>
   await userEvent.click(screen.getByRole("button", { name: "Michaelis" }));
   expect(screen.getByText("A consulta ao Michaelis precisa de internet.")).toBeTruthy();
   expect(screen.queryByTitle("Michaelis")).toBeNull();
+});
+
+it("shows the synonyms of the base form by sense and looks up the one tapped", async () => {
+  vi.mocked(findSynonyms).mockResolvedValue([["noun", ["lar"]], ["noun", ["firma"]], ["noun", ["classe"]], ["noun", ["abrigo"]]]);
+  render(<DictionaryPanel word="casas" language="pt" close={() => undefined} />);
+  await screen.findByText("Moradia.");
+  await userEvent.click(screen.getByRole("button", { name: "Sinônimos" }));
+  expect(findSynonyms).toHaveBeenLastCalledWith("casa");
+  expect(await screen.findByText("1 · Substantivo")).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "abrigo" })).toBeNull();
+  await userEvent.click(screen.getByRole("button", { name: "Ver mais sentidos" }));
+  expect(screen.getByRole("button", { name: "abrigo" })).toBeTruthy();
+  await userEvent.click(screen.getByRole("button", { name: "lar" }));
+  expect(await screen.findByRole("heading", { name: "lar" })).toBeTruthy();
+  expect(lookupDictionary).toHaveBeenLastCalledWith("pt", "lar");
+});
+
+it("says when there is no synonym, and offers to retry a failed load", async () => {
+  vi.mocked(findSynonyms).mockRejectedValueOnce(new Error("offline")).mockResolvedValue([]);
+  render(<DictionaryPanel word="casa" language="pt" close={() => undefined} />);
+  await userEvent.click(screen.getByRole("button", { name: "Sinônimos" }));
+  await userEvent.click(await screen.findByRole("button", { name: "Tentar novamente" }));
+  expect(await screen.findByText("Nenhum sinônimo encontrado.")).toBeTruthy();
 });
 
 it("does not take the first part of a missing compound as its base form", () => {

@@ -3,6 +3,7 @@ const paths = {
   next: "m10 6 6 6-6 6",
   books: "M4 19V5h4v14zm6 0V5h4v14zm6-13 3-1 3 13-3 1z",
   globe: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18",
+  synonyms: "M5 8h13m-3-3 3 3-3 3M19 16H6m3-3-3 3 3 3",
   dictionary: "M4 19V6a2 2 0 0 1 2-2h13v16H6a2 2 0 0 1 0-4h13M8 8h7m-7 4h5",
   diagnostics: "M3 12h4l3-6 4 12 3-6h4",
   close: "M6 6l12 12M18 6L6 18",

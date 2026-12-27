@@ -77,6 +77,11 @@ qualquer dependência pendente que bloqueie uma tarefa posterior.
   que o dicionário resolveu ("casas" → "casa"), não aparece em livros em inglês nem
   para texto que não pode ser verbete, e sem internet avisa em vez de carregar. O
   app não enxerga o conteúdo do iframe; há sempre o link **Abrir no site**.
+  A aba **Sinônimos** (só livros em português) lê `public/wordnet/pt.json`
+  (OpenWordNet-PT, CC BY-SA 3.0, com crédito em **Créditos e licenças**), que entra no
+  precache do app e por isso funciona sem internet. Mostra a forma base, um grupo por
+  sentido (3 primeiro, depois **Ver mais sentidos**); tocar numa palavra a consulta na
+  aba Definição. O arquivo é gerado à mão por `scripts/wordnet/build.mjs` e versionado.
   Editar grifo: um lápis (só nos seus grifos), no painel do grifo e na lista de
   grifos, abre o editor direto, sem menu; é nele que fica **Apagar grifo**.
 - Gestos de página (`src/features/reader/page-gestures.ts`): toque de até 250 ms
